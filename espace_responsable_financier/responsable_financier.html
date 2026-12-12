@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASAS — Espace Responsable Financier · BTP Maroc (MAD)</title>
+
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            asas: {
+              navy: "#081341",
+              navySoft: "#112163",
+              glacier: "#5DA2E4",
+              lemon: "#ECE320",
+              surface: "#F8FAFC"
+            }
+          },
+          fontFamily: {
+            editorial: ["Cormorant Garamond", "Georgia", "serif"],
+            sans: ["Plus Jakarta Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background-color: #F8FAFC;
+      color: #081341;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Views */
+    .view { display: none; min-height: 100vh; }
+    .view.active {
+      display: block;
+      animation: viewFadeIn 0.26s ease-out;
+    }
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Architectural Drafting Grid */
+    .drafting-grid {
+      background-size: 48px 48px;
+      background-image:
+        linear-gradient(to right, rgba(93, 162, 228, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(93, 162, 228, 0.09) 1px, transparent 1px);
+    }
+
+    /* Workspace Layout */
+    .workspace-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+    .sidebar {
+      width: 274px;
+      background: #081341;
+      color: #ffffff;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: #F8FAFC;
+    }
+
+    /* Sidebar Navigation */
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #C7D2FE;
+      font-size: 12.5px;
+      font-weight: 500;
+      text-align: left;
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .nav-btn:hover {
+      background: rgba(93, 162, 228, 0.15);
+      color: #ffffff;
+    }
+    .nav-btn.selected {
+      background: #ECE320;
+      color: #081341;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(236, 227, 32, 0.22);
+    }
+
+    /* Cards & KPIs */
+    .panel {
+      background: #ffffff;
+      border: 1px solid #e5eaf1;
+      border-radius: 16px;
+    }
+    .kpi {
+      background: #ffffff;
+      border: 1px solid #e5eaf1;
+      border-radius: 16px;
+      padding: 20px;
+      transition: border-color 0.2s ease;
+    }
+    .kpi:hover { border-color: #cbd5e1; }
+    .kpi-navy {
+      background: #081341;
+      color: #ffffff;
+      border: 1px solid #081341;
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    /* Buttons & Inputs */
+    .btn-primary {
+      background: #081341;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: background 0.18s ease;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #14276d; }
+
+    .btn-lemon {
+      background: #ECE320;
+      color: #081341;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .btn-lemon:hover {
+      background: #e2d814;
+      transform: translateY(-1px);
+    }
+
+    .input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      outline: none;
+      font-size: 13px;
+      background: #ffffff;
+      color: #081341;
+    }
+    .input:focus { border-color: #5DA2E4; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .badge-green { background: #dcfce7; color: #15803d; }
+    .badge-amber { background: #fef3c7; color: #b45309; }
+    .badge-red { background: #fee2e2; color: #b91c1c; }
+    .badge-blue { background: #e0f2fe; color: #0369a1; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #081341;
+      color: #ffffff;
+      border-left: 4px solid #ECE320;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      z-index: 120;
+      display: none;
+      box-shadow: 0 12px 32px rgba(8, 19, 65, 0.25);
+      max-width: 390px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 19, 65, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    @media (max-width: 900px) {
+      .workspace-shell { flex-direction: column; }
+      .sidebar { width: 100%; min-height: auto; }
+      .sidebar-menu {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+    }
+    @media (max-width: 520px) {
+      .sidebar-menu { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      header, aside, #toast, #finance-modal, #search-results-drawer { display: none !important; }
+      .main-area { padding: 0 !important; background: #ffffff !important; }
+    }
+  </style>
+</head>
+
+<body class="bg-asas-surface text-asas-navy">
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 1: LANDING PAGE — ASAS BTP MAROC                                   -->
+  <!-- ======================================================================= -->
+  <section id="landing" class="view active">
+    <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-5 sm:px-6 h-20 flex items-center justify-between">
+        <button type="button" onclick="go('landing')" class="flex items-center gap-3 cursor-pointer">
+          <span class="w-9 h-9 rounded-xl bg-asas-navy flex items-center justify-center">
+            <i data-lucide="box" class="text-asas-lemon w-5 h-5"></i>
+          </span>
+          <div class="text-left">
+            <span class="font-editorial text-3xl font-bold tracking-widest block leading-none">ASAS</span>
+            <span class="text-[9px] font-bold tracking-widest text-asas-glacier uppercase">BTP MAROC · FINANCE MAD</span>
+          </div>
+        </button>
+
+        <nav class="hidden md:flex gap-9 text-xs font-bold uppercase tracking-widest text-slate-500">
+          <a href="#ecosysteme" class="hover:text-asas-navy transition">Écosystème</a>
+          <a href="#finance-modules" class="hover:text-asas-navy transition">Finance &amp; Comptabilité</a>
+          <a href="#ai-finance" class="hover:text-asas-navy transition">IA Financière</a>
+        </nav>
+
+        <button type="button" onclick="go('login')" class="bg-asas-lemon hover:bg-[#e2d814] text-asas-navy px-6 py-3 rounded-full text-xs font-extrabold tracking-wider transition cursor-pointer">
+          ESPACE FINANCE ↗
+        </button>
+      </div>
+    </header>
+
+    <section id="ecosysteme" class="bg-white border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-5 sm:px-6 py-16 lg:py-24 grid lg:grid-cols-2 gap-14 items-center">
+        <div>
+          <span class="inline-flex items-center gap-2 text-xs font-bold tracking-widest bg-slate-50 border border-slate-200 px-4 py-2 rounded-full">
+            <span class="w-2 h-2 bg-asas-lemon rounded-full"></span>
+            ASAS BTP MAROC · DIRECTION FINANCIÈRE &amp; CONTRÔLE DE GESTION
+          </span>
+
+          <h1 class="font-editorial text-5xl sm:text-6xl md:text-7xl leading-tight mt-7">
+            De l’appel d’offres
+            <span class="block italic text-asas-glacier">à la rentabilité nette.</span>
+          </h1>
+
+          <p class="text-slate-500 text-sm sm:text-base leading-8 mt-6 max-w-xl">
+            Gérez le budget prévisionnel, enregistrez les dépenses, créez et suivez les factures, suivez les paiements en attente et effectués, et consultez les rapports financiers en <strong>MAD</strong>.
+          </p>
+
+          <div class="flex flex-wrap gap-4 mt-8">
+            <button type="button" onclick="go('login')" class="btn-primary px-8 py-4 text-xs uppercase tracking-wider">
+              Accéder à l'Espace Responsable Financier →
+            </button>
+            <a href="#finance-modules" class="border border-slate-300 hover:bg-slate-50 px-7 py-4 rounded-xl text-xs font-bold transition">
+              Découvrir le module finance
+            </a>
+          </div>
+        </div>
+
+        <div class="bg-asas-navy text-white rounded-3xl p-7 sm:p-8 drafting-grid shadow-2xl border border-white/10">
+          <div class="flex flex-wrap justify-between items-center gap-3 border-b border-white/10 pb-6">
+            <div>
+              <p class="text-xs text-asas-glacier tracking-widest font-bold">ASAS FINANCE COMMAND · MAD</p>
+              <h2 class="font-editorial text-3xl mt-2">Synthèse Trésorerie &amp; Chantiers</h2>
+            </div>
+            <span class="bg-asas-lemon text-asas-navy rounded-full px-3.5 py-1.5 text-xs font-extrabold">TVA 20% · MAD</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 my-7">
+            <div class="bg-white/5 border border-white/10 p-4 rounded-xl">
+              <p class="text-xs text-slate-400">Budget Prévisionnel</p>
+              <p class="text-lg sm:text-xl font-bold mt-2">56,05M</p>
+              <p class="text-xs text-asas-glacier font-semibold">MAD</p>
+            </div>
+            <div class="bg-white/5 border border-white/10 p-4 rounded-xl">
+              <p class="text-xs text-slate-400">Paiements Effectués</p>
+              <p class="text-lg sm:text-xl font-bold mt-2 text-asas-lemon">23,68M</p>
+              <p class="text-xs text-emerald-400">MAD encaissés</p>
+            </div>
+            <div class="bg-white/5 border border-white/10 p-4 rounded-xl">
+              <p class="text-xs text-slate-400">En Attente</p>
+              <p class="text-lg sm:text-xl font-bold mt-2 text-asas-glacier">9,13M</p>
+              <p class="text-xs text-amber-300">Créances clients</p>
+            </div>
+          </div>
+
+          <div id="ai-finance" class="bg-asas-glacier/15 border border-asas-glacier/30 p-5 rounded-xl">
+            <p class="text-asas-lemon text-xs font-bold mb-2 flex items-center gap-2">
+              <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+              ASAS AI FINANCIAL CORE
+            </p>
+            <p class="text-sm text-slate-200 leading-6">
+              Contrôle automatique des budgets prévisionnels, détection des dépenses inhabituelles et suivi en temps réel des factures et paiements.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="finance-modules" class="max-w-7xl mx-auto px-5 sm:px-6 py-20">
+      <p class="text-xs font-bold text-asas-glacier tracking-widest">MODULE 02 · FINANCIAL &amp; ACCOUNTING MANAGEMENT (MAD)</p>
+      <h2 class="font-editorial text-4xl sm:text-5xl mt-2 mb-12">Maîtrise financière complète des opérations BTP.</h2>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="panel p-7">
+          <span class="text-xs text-asas-glacier font-bold">BUDGET &amp; DÉPENSES</span>
+          <h3 class="font-editorial text-2xl font-bold mt-3">Budget Prévisionnel &amp; Dépenses</h3>
+          <p class="text-sm text-slate-500 mt-3 leading-relaxed">
+            Gestion du budget prévisionnel par chantier, enregistrement rapide des dépenses HT/TVA/TTC et suivi des écarts.
+          </p>
+        </div>
+
+        <div class="panel p-7">
+          <span class="text-xs text-asas-glacier font-bold">FACTURES &amp; PAIEMENTS</span>
+          <h3 class="font-editorial text-2xl font-bold mt-3">Factures, En Attente &amp; Effectués</h3>
+          <p class="text-sm text-slate-500 mt-3 leading-relaxed">
+            Création de factures, suivi des paiements effectués et en attente / impayés avec validation en un clic.
+          </p>
+        </div>
+
+        <div class="bg-asas-navy text-white p-7 rounded-2xl drafting-grid border-2 border-asas-lemon">
+          <span class="text-xs text-asas-lemon font-bold">RAPPORTS FINANCIERS</span>
+          <h3 class="font-editorial text-2xl font-bold mt-3">États &amp; Rapports Financiers</h3>
+          <p class="text-sm text-slate-200 mt-3 leading-relaxed">
+            Consultation des rapports financiers consolidés par chantier, rentabilité, TVA 20% et export imprimable.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="bg-asas-navy text-white py-10 px-6 text-center">
+      <p class="font-editorial text-3xl font-bold tracking-widest">ASAS</p>
+      <p class="text-xs text-slate-400 mt-3">© 2026 ASAS — From Opportunity to Completion. · Espace Responsable Financier MAD</p>
+    </footer>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 2: LOGIN SCREEN — RESPONSABLE FINANCIER                            -->
+  <!-- ======================================================================= -->
+  <section id="login" class="view bg-white">
+    <div class="min-h-screen grid lg:grid-cols-2">
+      <div class="p-8 md:p-16 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="go('landing')" class="flex items-center gap-2.5 cursor-pointer">
+            <span class="w-8 h-8 rounded-lg bg-asas-navy flex items-center justify-center">
+              <i data-lucide="box" class="text-asas-lemon w-4 h-4"></i>
+            </span>
+            <span class="font-editorial text-3xl font-bold tracking-widest">ASAS</span>
+          </button>
+          <button type="button" onclick="go('landing')" class="text-xs font-bold text-slate-400 hover:text-asas-navy cursor-pointer">
+            ← Retour
+          </button>
+        </div>
+
+        <div class="max-w-md mx-auto w-full py-10">
+          <p class="text-xs text-asas-glacier font-bold tracking-widest">DIRECTION FINANCIÈRE &amp; CONTRÔLE DE GESTION</p>
+          <h1 class="font-editorial text-4xl sm:text-5xl mt-3">Espace Responsable Financier</h1>
+          <p class="text-sm text-slate-500 mt-3">
+            Connectez-vous pour gérer le budget prévisionnel, enregistrer les dépenses, suivre les factures et paiements, et consulter les rapports financiers.
+          </p>
+
+          <div class="mt-6 p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-asas-navy text-asas-lemon flex items-center justify-center shrink-0">
+              <i data-lucide="landmark" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold text-asas-navy">Nadia Berrada</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-asas-lemon text-asas-navy">Responsable Financier</span>
+              </div>
+              <p class="text-xs text-slate-500 truncate mt-0.5">Direction Financière &amp; Contrôle de Gestion · MAD</p>
+            </div>
+          </div>
+
+          <form class="mt-6 space-y-4" onsubmit="loginFinance(event)">
+            <div>
+              <label class="text-xs font-semibold block mb-2">Adresse e-mail professionnelle</label>
+              <input id="fin-email" class="input" type="email" value="finance@asas-btp.ma" required />
+            </div>
+            <div>
+              <label class="text-xs font-semibold block mb-2">Mot de passe</label>
+              <input id="fin-password" class="input" type="password" value="••••••••••••" required />
+            </div>
+            <button type="submit" class="w-full bg-asas-lemon hover:bg-[#e2d814] text-asas-navy rounded-xl py-4 text-sm font-extrabold transition cursor-pointer">
+              Ouvrir l'Espace Responsable Financier →
+            </button>
+          </form>
+        </div>
+
+        <p class="text-xs text-slate-400">ASAS Finance &amp; Accounting · Devise MAD · Audit &amp; Traçabilité</p>
+      </div>
+
+      <div class="hidden lg:flex bg-asas-navy text-white p-16 flex-col justify-center drafting-grid">
+        <p class="text-xs tracking-widest text-asas-glacier font-bold">ASAS BTP MAROC · MODULE FINANCE</p>
+        <h2 class="font-editorial text-6xl mt-6 leading-tight">
+          Trésorerie maîtrisée.<br /><span class="italic text-asas-glacier">Marges protégées.</span>
+        </h2>
+        <p class="text-slate-300 mt-6 leading-8 max-w-md">
+          Gérez vos budgets prévisionnels, saisissez vos dépenses, créez vos factures, suivez les règlements en attente et effectués et éditez vos rapports financiers.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 3: WORKSPACE — ESPACE RESPONSABLE FINANCIER                        -->
+  <!-- ======================================================================= -->
+  <section id="workspace" class="view">
+    <div class="workspace-shell">
+      <!-- LEFT SIDEBAR (#081341) -->
+      <aside class="sidebar">
+        <div class="px-5 pt-5 pb-4 border-b border-white/10 flex items-center gap-3">
+          <button type="button" onclick="go('landing')" class="w-10 h-10 rounded-xl bg-asas-lemon text-asas-navy font-editorial text-2xl font-bold flex items-center justify-center shrink-0 cursor-pointer">
+            A
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-editorial text-2xl font-bold tracking-wider text-white leading-none">ASAS</span>
+              <span class="text-[9px] font-extrabold tracking-wider uppercase px-1.5 py-0.5 rounded bg-asas-glacier/20 text-asas-glacier">
+                BTP MAROC
+              </span>
+            </div>
+            <p class="text-[10px] text-slate-400 truncate mt-1">Pilotage Financier &amp; Compta</p>
+          </div>
+        </div>
+
+        <div class="mx-4 mt-4 p-3.5 rounded-xl bg-white/5 border border-white/10">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[9px] font-extrabold tracking-widest uppercase text-slate-400">PROFIL ACTIF</span>
+            <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-asas-lemon text-asas-navy">
+              Responsable Financier
+            </span>
+          </div>
+          <p id="sidebar-fin-name" class="text-sm font-bold text-white mt-2">Nadia Berrada</p>
+          <p id="sidebar-fin-dept" class="text-[11px] text-asas-glacier truncate">Direction Financière &amp; Contrôle de Gestion</p>
+          <p id="sidebar-fin-email" class="text-[10px] text-slate-400 truncate mt-0.5">finance@asas-btp.ma</p>
+        </div>
+
+        <div id="sidebar-nav" class="px-4 py-5 space-y-5 flex-1 overflow-y-auto"></div>
+
+        <div class="px-5 py-4 border-t border-white/10 text-[10px] text-slate-400">
+          <p class="font-semibold text-slate-300">ASAS — From Opportunity to Completion</p>
+          <p class="mt-0.5">Devise : MAD · TVA 20% · Audit Actif</p>
+        </div>
+      </aside>
+
+      <!-- MAIN WORKSPACE COLUMN -->
+      <div class="main-area">
+        <header class="sticky top-0 z-20 bg-white border-b border-slate-200 px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+          <div class="relative flex-1 max-w-xl">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="global-search"
+              type="text"
+              oninput="handleGlobalSearch(this.value)"
+              placeholder="Rechercher un projet, une dépense, une facture, un paiement..."
+              class="w-full pl-10 pr-9 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-asas-navy placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-asas-glacier"
+            />
+            <button
+              type="button"
+              id="clear-search-btn"
+              onclick="clearSearch()"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-asas-navy cursor-pointer"
+              aria-label="Effacer la recherche"
+            >
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="relative">
+              <button
+                type="button"
+                onclick="toggleNotifPopover()"
+                class="relative w-10 h-10 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-asas-navy cursor-pointer"
+                aria-label="Notifications"
+              >
+                <i data-lucide="bell" class="w-4 h-4"></i>
+                <span id="notif-count" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-asas-navy text-asas-lemon text-[10px] font-extrabold flex items-center justify-center">
+                  3
+                </span>
+              </button>
+
+              <div id="notif-popover" class="hidden absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-2xl shadow-xl p-4 z-40">
+                <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                  <span class="text-xs font-extrabold text-asas-navy">Alertes Finance &amp; Trésorerie</span>
+                  <button type="button" onclick="markNotifsRead()" class="text-[11px] font-bold text-asas-glacier hover:underline cursor-pointer">
+                    Tout marquer lu
+                  </button>
+                </div>
+                <div class="mt-2.5 space-y-2.5 text-xs">
+                  <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-100">
+                    <p class="font-bold text-amber-900">Paiements en Attente</p>
+                    <p class="text-amber-700 text-[11px] mt-0.5">Vérifiez les factures en attente et impayées dans Paiements.</p>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-100">
+                    <p class="font-bold text-rose-900">Alerte Budget Prévisionnel</p>
+                    <p class="text-rose-700 text-[11px] mt-0.5">Surveillez le ratio dépenses / budget par chantier.</p>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-100">
+                    <p class="font-bold text-sky-900">Rapports Financiers Disponibles</p>
+                    <p class="text-sky-700 text-[11px] mt-0.5">Synthèse MAD et impression PDF prêtes.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="logout()"
+              class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-asas-navy flex items-center gap-2 cursor-pointer"
+            >
+              <i data-lucide="log-out" class="w-4 h-4 text-slate-600"></i>
+              <span>Déconnexion</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- GLOBAL SEARCH RESULTS PANEL -->
+        <div id="search-results-drawer" class="hidden mx-4 sm:mx-8 mt-5 panel p-5 border-2 border-asas-glacier/50">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <p class="text-[10px] font-extrabold uppercase tracking-widest text-asas-glacier">RECHERCHE GLOBALE FINANCE</p>
+              <h3 id="search-results-heading" class="text-sm font-bold text-asas-navy">Résultats</h3>
+            </div>
+            <button type="button" onclick="clearSearch()" class="text-xs font-bold text-slate-500 hover:text-asas-navy cursor-pointer">
+              Fermer ×
+            </button>
+          </div>
+          <div id="search-results-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+        </div>
+
+        <!-- DYNAMIC WORKSPACE CONTENT -->
+        <main id="workspace-content" class="p-4 sm:p-8 flex-1"></main>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL FOR BUDGET / EXPENSE / INVOICE                                    -->
+  <!-- ======================================================================= -->
+  <div id="finance-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event)">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <p id="modal-kicker" class="text-[10px] font-extrabold uppercase tracking-widest text-asas-glacier">MODULE FINANCE MAD</p>
+          <h3 id="modal-title" class="font-editorial text-2xl font-bold text-asas-navy mt-0.5">Action</h3>
+        </div>
+        <button type="button" onclick="closeFinanceModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="mt-4"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // FINANCIAL STATE & DATA (MAD · MAROC · BTP)
+    // =========================================================================
+    const finState = {
+      tab: "overview",
+      invoiceFilter: "Tous",
+      paymentFilter: "Tous", // 'Tous' | 'Effectués' | 'En attente'
+      budgetAlertThreshold: 85,
+      user: {
+        name: "Nadia Berrada",
+        department: "Direction Financière & Contrôle de Gestion",
+        email: "finance@asas-btp.ma"
+      },
+      // 1. Budgets prévisionnels par projet (MAD)
+      budgets: [
+        {
+          id: "BUD-01",
+          project: "Résidence Les Jardins d'Anfa",
+          city: "Casablanca",
+          budgetPrevisionnel: 28500000,
+          depensesEnregistrees: 20850000
+        },
+        {
+          id: "BUD-02",
+          project: "Marina & Pôle Hôtelier Taghazout",
+          city: "Taghazout / Agadir",
+          budgetPrevisionnel: 16200000,
+          depensesEnregistrees: 14120000
+        },
+        {
+          id: "BUD-03",
+          project: "Complexe Bureaux & Tech Park Rabat",
+          city: "Rabat",
+          budgetPrevisionnel: 11350000,
+          depensesEnregistrees: 7450000
+        }
+      ],
+      // 2. Dépenses enregistrées (MAD HT + TVA 20%)
+      expenses: [
+        { ref: "DEP-2026-301", item: "Acier Haute Adhérence HA12 (120T)", supplier: "Maghreb Steel", project: "Résidence Les Jardins d'Anfa", date: "08/12/2026", amountHT: 1450000, tvaRate: 20, flag: "Normal", flagClass: "badge-green" },
+        { ref: "DEP-2026-302", item: "Location Grue & Engins Hors Planning", supplier: "Atlas Levage Maroc", project: "Marina & Pôle Hôtelier Taghazout", date: "09/12/2026", amountHT: 890000, tvaRate: 20, flag: "Inhabituelle", flagClass: "badge-red" },
+        { ref: "DEP-2026-303", item: "Ciment CPJ 45 en Vrac (650T)", supplier: "Ciments du Maroc", project: "Complexe Bureaux & Tech Park Rabat", date: "10/12/2026", amountHT: 780000, tvaRate: 20, flag: "Normal", flagClass: "badge-green" },
+        { ref: "DEP-2026-304", item: "Sous-traitance Électricité & CFO/CFA", supplier: "ÉlecSud Ingénierie", project: "Résidence Les Jardins d'Anfa", date: "11/12/2026", amountHT: 1120000, tvaRate: 20, flag: "À vérifier", flagClass: "badge-amber" }
+      ],
+      // 3. Factures & Paiements (effectués et en attente)
+      invoices: [
+        { ref: "FAC-2026-041", kind: "Situation", project: "Résidence Les Jardins d'Anfa", client: "Anfa Développement Immobilier SA", amountHT: 4200000, tvaRate: 20, issueDate: "05/11/2026", dueDate: "20/11/2026", paidDate: "18/11/2026", status: "Payée", statusClass: "badge-green" },
+        { ref: "FAC-2026-042", kind: "Acompte", project: "Marina & Pôle Hôtelier Taghazout", client: "Atlantique Resort & Loisirs", amountHT: 2850000, tvaRate: 20, issueDate: "01/12/2026", dueDate: "15/12/2026", paidDate: null, status: "En attente", statusClass: "badge-amber" },
+        { ref: "FAC-2026-043", kind: "Situation", project: "Complexe Bureaux & Tech Park Rabat", client: "Foncière Royale du Bouregreg", amountHT: 5100000, tvaRate: 20, issueDate: "25/10/2026", dueDate: "10/11/2026", paidDate: "08/11/2026", status: "Payée", statusClass: "badge-green" },
+        { ref: "FAC-2026-044", kind: "Situation", project: "Résidence Les Jardins d'Anfa", client: "Anfa Développement Immobilier SA", amountHT: 1950000, tvaRate: 20, issueDate: "10/11/2026", dueDate: "25/11/2026", paidDate: null, status: "Impayée", statusClass: "badge-red" }
+      ]
+    };
+
+    // =========================================================================
+    // HELPERS (MAD FORMATTING & CALCULATIONS)
+    // =========================================================================
+    function formatMAD(num) {
+      return Number(num || 0).toLocaleString("fr-MA") + " MAD";
+    }
+
+    function calcTTC(amountHT, tvaRate = 20) {
+      return Math.round(Number(amountHT || 0) * (1 + Number(tvaRate || 0) / 100));
+    }
+
+    function getTotalBudgetPrevisionnel() {
+      return finState.budgets.reduce((s, b) => s + Number(b.budgetPrevisionnel || 0), 0);
+    }
+
+    function getTotalDepensesEnregistrees() {
+      return finState.budgets.reduce((s, b) => s + Number(b.depensesEnregistrees || 0), 0);
+    }
+
+    function getInvoicesTotals() {
+      let totalTTC = 0;
+      let paidTTC = 0;
+      let pendingTTC = 0;
+
+      finState.invoices.forEach(inv => {
+        const ttc = calcTTC(inv.amountHT, inv.tvaRate);
+        totalTTC += ttc;
+        if (inv.status === "Payée") {
+          paidTTC += ttc;
+        } else {
+          pendingTTC += ttc;
+        }
+      });
+
+      return { totalTTC, paidTTC, pendingTTC };
+    }
+
+    // =========================================================================
+    // NAVIGATION & AUTH
+    // =========================================================================
+    function go(viewId) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      const el = document.getElementById(viewId);
+      if (el) el.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (viewId === "workspace") {
+        renderSidebar();
+        renderWorkspace();
+      }
+      lucide.createIcons();
+    }
+
+    function loginFinance(e) {
+      e.preventDefault();
+      const emailVal = document.getElementById("fin-email").value.trim();
+      if (emailVal) finState.user.email = emailVal;
+      document.getElementById("sidebar-fin-email").textContent = finState.user.email;
+      go("workspace");
+      showToast("Bienvenue dans l'Espace Responsable Financier ASAS.");
+    }
+
+    function logout() {
+      go("landing");
+      showToast("Session Responsable Financier fermée.");
+    }
+
+    function selectTab(tabId) {
+      finState.tab = tabId;
+      renderSidebar();
+      renderWorkspace();
+    }
+
+    function renderSidebar() {
+      const groups = [
+        {
+          title: "PILOTAGE & BUDGET",
+          items: [
+            { id: "overview", label: "Vue d'ensemble Finance", icon: "layout-dashboard" },
+            { id: "budget", label: "Budget prévisionnel", icon: "pie-chart" },
+            { id: "expenses", label: "Enregistrer dépenses", icon: "wallet" }
+          ]
+        },
+        {
+          title: "FACTURATION & PAIEMENTS",
+          items: [
+            { id: "invoices", label: "Créer & suivre factures", icon: "file-text" },
+            { id: "payments", label: "Paiements (Attente / Payés)", icon: "check-circle-2" }
+          ]
+        },
+        {
+          title: "ANALYSE & RAPPORTS",
+          items: [
+            { id: "reports", label: "Rapports financiers", icon: "bar-chart-3" }
+          ]
+        }
+      ];
+
+      const nav = document.getElementById("sidebar-nav");
+      nav.innerHTML = groups.map(grp => `
+        <div>
+          <p class="text-[10px] font-extrabold tracking-widest uppercase text-slate-400 px-2 mb-2">${grp.title}</p>
+          <div class="sidebar-menu space-y-1">
+            ${grp.items.map(it => `
+              <button
+                type="button"
+                onclick="selectTab('${it.id}')"
+                class="nav-btn ${finState.tab === it.id ? "selected" : ""}"
+              >
+                <i data-lucide="${it.icon}" class="w-4 h-4 shrink-0"></i>
+                <span class="truncate">${it.label}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // WORKSPACE VIEWS RENDERING
+    // =========================================================================
+    function renderWorkspace() {
+      const body = document.getElementById("workspace-content");
+      const totalBud = getTotalBudgetPrevisionnel();
+      const totalExp = getTotalDepensesEnregistrees();
+      const invTotals = getInvoicesTotals();
+
+      if (finState.tab === "overview") {
+        body.innerHTML = `
+          <!-- Header Actions -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div>
+              <p class="text-xs font-bold text-asas-glacier uppercase tracking-widest">ESPACE RESPONSABLE FINANCIER · MAD</p>
+              <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-asas-navy mt-1">Tableau de Bord Financier</h1>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" onclick="openExpenseModal()" class="btn-primary flex items-center gap-1.5">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>Enregistrer une dépense</span>
+              </button>
+              <button type="button" onclick="openInvoiceModal()" class="btn-lemon flex items-center gap-1.5">
+                <i data-lucide="file-plus" class="w-4 h-4"></i>
+                <span>Créer une facture</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 KPI Cards -->
+          <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+            <div class="kpi cursor-pointer" onclick="selectTab('budget')">
+              <span class="text-[11px] font-bold text-slate-400 uppercase">Budget Prévisionnel</span>
+              <p class="text-xl font-extrabold text-asas-navy mt-2 tabular-nums">${formatMAD(totalBud)}</p>
+              <p class="text-[11px] text-asas-glacier font-bold mt-2">Gérer les budgets par chantier →</p>
+            </div>
+
+            <div class="kpi cursor-pointer" onclick="selectTab('expenses')">
+              <span class="text-[11px] font-bold text-slate-400 uppercase">Dépenses Enregistrées</span>
+              <p class="text-xl font-extrabold text-asas-navy mt-2 tabular-nums">${formatMAD(totalExp)}</p>
+              <p class="text-[11px] text-slate-500 mt-2">Solde prévisionnel : <strong class="text-emerald-700">${formatMAD(totalBud - totalExp)}</strong></p>
+            </div>
+
+            <div class="kpi cursor-pointer" onclick="selectTab('payments')">
+              <span class="text-[11px] font-bold text-slate-400 uppercase">Paiements Effectués (TTC)</span>
+              <p class="text-xl font-extrabold text-emerald-700 mt-2 tabular-nums">${formatMAD(invTotals.paidTTC)}</p>
+              <p class="text-[11px] text-slate-500 mt-2">Encaissements validés</p>
+            </div>
+
+            <div class="kpi-navy cursor-pointer" onclick="selectTab('payments')">
+              <span class="text-[11px] font-bold text-asas-glacier uppercase">Paiements en Attente (TTC)</span>
+              <p class="text-xl font-extrabold text-asas-lemon mt-2 tabular-nums">${formatMAD(invTotals.pendingTTC)}</p>
+              <p class="text-[11px] text-slate-300 mt-2">Factures à encaisser / suivre →</p>
+            </div>
+          </div>
+
+          <!-- Quick Overview Grid: Budgets + Recent Invoices -->
+          <div class="grid lg:grid-cols-2 gap-6">
+            <div class="panel p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-editorial text-2xl font-bold">Budget prévisionnel vs Dépenses</h2>
+                <button type="button" onclick="selectTab('budget')" class="text-xs font-bold text-asas-glacier hover:underline cursor-pointer">Gérer</button>
+              </div>
+              <div class="space-y-4">
+                ${finState.budgets.map(b => {
+                  const pct = b.budgetPrevisionnel > 0 ? Math.min(100, Math.round((b.depensesEnregistrees / b.budgetPrevisionnel) * 100)) : 0;
+                  const isAlert = pct >= finState.budgetAlertThreshold;
+                  return `
+                    <div class="p-3.5 rounded-xl border border-slate-100 bg-slate-50/60">
+                      <div class="flex justify-between items-center gap-2 text-xs mb-1.5">
+                        <span class="font-bold text-asas-navy">${b.project}</span>
+                        <span class="badge ${isAlert ? "badge-red" : "badge-blue"}">${pct}%</span>
+                      </div>
+                      <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mb-1.5">
+                        <div class="h-full ${isAlert ? "bg-rose-600" : "bg-asas-navy"} rounded-full" style="width: ${pct}%"></div>
+                      </div>
+                      <div class="flex justify-between text-[11px] text-slate-500 tabular-nums">
+                        <span>Dépensé : <strong>${formatMAD(b.depensesEnregistrees)}</strong></span>
+                        <span>Prévu : <strong>${formatMAD(b.budgetPrevisionnel)}</strong></span>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <div class="panel p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-editorial text-2xl font-bold">Factures &amp; Statut des Paiements</h2>
+                <button type="button" onclick="selectTab('invoices')" class="text-xs font-bold text-asas-glacier hover:underline cursor-pointer">Tout voir</button>
+              </div>
+              <div class="space-y-3">
+                ${finState.invoices.map(inv => `
+                  <div class="p-3.5 rounded-xl border border-slate-100 bg-slate-50/60 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-asas-navy truncate">${inv.ref} · ${inv.project}</p>
+                      <p class="text-[11px] text-slate-500 tabular-nums">${inv.kind} · TTC : <strong>${formatMAD(calcTTC(inv.amountHT, inv.tvaRate))}</strong> · Éch. ${inv.dueDate}</p>
+                    </div>
+                    <span class="badge ${inv.statusClass} shrink-0">${inv.status}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (finState.tab === "budget") {
+        // 1. GÉRER LE BUDGET PRÉVISIONNEL
+        body.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <p class="text-xs font-bold text-asas-glacier uppercase tracking-widest">CONTRÔLE BUDGÉTAIRE · MAD</p>
+              <h1 class="font-editorial text-3xl sm:text-4xl font-bold mt-1">Gérer le budget prévisionnel</h1>
+            </div>
+            <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs">
+              <label for="alert-threshold-input" class="font-bold text-slate-600">Seuil alerte (%):</label>
+              <input
+                id="alert-threshold-input"
+                type="number"
+                min="50"
+                max="100"
+                value="${finState.budgetAlertThreshold}"
+                onchange="updateAlertThreshold(this.value)"
+                class="w-16 px-2 py-1 border border-slate-200 rounded-lg font-bold text-asas-navy text-center"
+              />
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-5">
+            ${finState.budgets.map(b => {
+              const pct = b.budgetPrevisionnel > 0 ? Math.round((b.depensesEnregistrees / b.budgetPrevisionnel) * 100) : 0;
+              const remaining = b.budgetPrevisionnel - b.depensesEnregistrees;
+              const isAlert = pct >= finState.budgetAlertThreshold;
+
+              return `
+                <div class="panel p-6 flex flex-col justify-between gap-4">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span class="text-[11px] font-bold text-asas-glacier uppercase">${b.city}</span>
+                      <span class="badge ${isAlert ? "badge-red" : "badge-green"}">${pct}% consommé</span>
+                    </div>
+                    <h2 class="font-editorial text-2xl font-bold text-asas-navy">${b.project}</h2>
+
+                    <div class="mt-4 space-y-2 text-xs tabular-nums">
+                      <div class="flex justify-between py-1.5 border-b border-slate-100">
+                        <span class="text-slate-500">Budget prévisionnel :</span>
+                        <strong class="text-asas-navy">${formatMAD(b.budgetPrevisionnel)}</strong>
+                      </div>
+                      <div class="flex justify-between py-1.5 border-b border-slate-100">
+                        <span class="text-slate-500">Dépenses enregistrées :</span>
+                        <strong class="text-asas-navy">${formatMAD(b.depensesEnregistrees)}</strong>
+                      </div>
+                      <div class="flex justify-between py-1.5">
+                        <span class="text-slate-500">Écart / Restant :</span>
+                        <strong class="${remaining < 0 ? "text-rose-600" : "text-emerald-700"}">${formatMAD(remaining)}</strong>
+                      </div>
+                    </div>
+
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mt-3">
+                      <div class="h-full ${isAlert ? "bg-rose-600" : "bg-asas-navy"} rounded-full" style="width: ${Math.min(100, pct)}%"></div>
+                    </div>
+                  </div>
+
+                  <button type="button" onclick="openEditBudgetModal('${b.id}')" class="btn-primary w-full flex items-center justify-center gap-2">
+                    <i data-lucide="sliders" class="w-4 h-4"></i>
+                    <span>Modifier le budget prévisionnel</span>
+                  </button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } else if (finState.tab === "expenses") {
+        // 2. ENREGISTRER LES DÉPENSES
+        body.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <p class="text-xs font-bold text-asas-glacier uppercase tracking-widest">COMPTABILITÉ FOURNISSEURS &amp; CHANTIERS</p>
+              <h1 class="font-editorial text-3xl sm:text-4xl font-bold mt-1">Enregistrer et suivre les dépenses</h1>
+            </div>
+            <button type="button" onclick="openExpenseModal()" class="btn-lemon flex items-center gap-2 self-start sm:self-auto">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Nouvelle dépense</span>
+            </button>
+          </div>
+
+          <div class="panel p-6 overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[740px]">
+              <thead>
+                <tr class="border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-400">
+                  <th class="py-3 px-3">Réf</th>
+                  <th class="py-3 px-3">Désignation</th>
+                  <th class="py-3 px-3">Projet</th>
+                  <th class="py-3 px-3">Fournisseur</th>
+                  <th class="py-3 px-3">Date</th>
+                  <th class="py-3 px-3">Montant HT</th>
+                  <th class="py-3 px-3">Montant TTC (20%)</th>
+                  <th class="py-3 px-3">Contrôle</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs tabular-nums">
+                ${finState.expenses.map(exp => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-3.5 px-3 font-extrabold text-asas-navy">${exp.ref}</td>
+                    <td class="py-3.5 px-3 font-semibold">${exp.item}</td>
+                    <td class="py-3.5 px-3 text-slate-600">${exp.project}</td>
+                    <td class="py-3.5 px-3 text-slate-600">${exp.supplier}</td>
+                    <td class="py-3.5 px-3 text-slate-500">${exp.date}</td>
+                    <td class="py-3.5 px-3 font-semibold">${formatMAD(exp.amountHT)}</td>
+                    <td class="py-3.5 px-3 font-extrabold text-asas-navy">${formatMAD(calcTTC(exp.amountHT, exp.tvaRate))}</td>
+                    <td class="py-3.5 px-3"><span class="badge ${exp.flagClass}">${exp.flag}</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (finState.tab === "invoices") {
+        // 3. CRÉER ET SUIVRE LES FACTURES
+        const statuses = ["Tous", "Payée", "En attente", "Impayée"];
+        const filtered = finState.invoiceFilter === "Tous"
+          ? finState.invoices
+          : finState.invoices.filter(i => i.status === finState.invoiceFilter);
+
+        body.innerHTML = `
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div>
+              <p class="text-xs font-bold text-asas-glacier uppercase tracking-widest">FACTURATION · MAD</p>
+              <h1 class="font-editorial text-3xl sm:text-4xl font-bold mt-1">Créer et suivre les factures</h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${statuses.map(st => `
+                <button
+                  type="button"
+                  onclick="setInvoiceFilter('${st}')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${finState.invoiceFilter === st ? "bg-asas-navy text-asas-lemon" : "bg-white border border-slate-200 text-slate-600"}"
+                >
+                  ${st}
+                </button>
+              `).join("")}
+              <button type="button" onclick="openInvoiceModal()" class="btn-lemon flex items-center gap-1.5 ml-1">
+                <i data-lucide="file-plus" class="w-4 h-4"></i>
+                <span>Créer facture</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="panel p-6 overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[780px]">
+              <thead>
+                <tr class="border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-400">
+                  <th class="py-3 px-3">Réf</th>
+                  <th class="py-3 px-3">Type</th>
+                  <th class="py-3 px-3">Projet &amp; Client</th>
+                  <th class="py-3 px-3">Montant HT</th>
+                  <th class="py-3 px-3">Montant TTC</th>
+                  <th class="py-3 px-3">Échéance</th>
+                  <th class="py-3 px-3">Statut</th>
+                  <th class="py-3 px-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs tabular-nums">
+                ${filtered.map(inv => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-3.5 px-3 font-extrabold text-asas-navy">${inv.ref}</td>
+                    <td class="py-3.5 px-3"><span class="badge badge-blue">${inv.kind}</span></td>
+                    <td class="py-3.5 px-3">
+                      <p class="font-bold text-asas-navy">${inv.project}</p>
+                      <p class="text-[11px] text-slate-500">${inv.client}</p>
+                    </td>
+                    <td class="py-3.5 px-3 font-semibold">${formatMAD(inv.amountHT)}</td>
+                    <td class="py-3.5 px-3 font-extrabold text-asas-navy">${formatMAD(calcTTC(inv.amountHT, inv.tvaRate))}</td>
+                    <td class="py-3.5 px-3 text-slate-500">${inv.dueDate}</td>
+                    <td class="py-3.5 px-3"><span class="badge ${inv.statusClass}">${inv.status}</span></td>
+                    <td class="py-3.5 px-3 text-right">
+                      ${inv.status !== "Payée"
+                        ? `<button type="button" onclick="markInvoicePaid('${inv.ref}')" class="btn-primary py-1.5 px-3 text-[11px]">Marquer payée</button>`
+                        : `<span class="text-[11px] text-emerald-700 font-bold">Réglée (${inv.paidDate || "OK"})</span>`
+                      }
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (finState.tab === "payments") {
+        // 4. SUIVRE LES PAIEMENTS EN ATTENTE ET EFFECTUÉS
+        const paidList = finState.invoices.filter(i => i.status === "Payée");
+        const pendingList = finState.invoices.filter(i => i.status !== "Payée");
+        const displayed = finState.paymentFilter === "Effectués"
+          ? paidList
+          : finState.paymentFilter === "En attente"
+          ? pendingList
+          : finState.invoices;
+
+        const paidSum = paidList.reduce((s, i) => s + calcTTC(i.amountHT, i.tvaRate), 0);
+        const pendingSum = pendingList.reduce((s, i) => s + calcTTC(i.amountHT, i.tvaRate), 0);
+
+        body.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <p class="text-xs font-bold text-asas-glacier uppercase tracking-widest">ENCAISSEMENTS &amp; RÈGLEMENTS</p>
+              <h1 class="font-editorial text-3xl sm:text-4xl font-bold mt-1">Suivre les paiements en attente et effectués</h1>
+            </div>
+            <div class="flex gap-1.5">
+              ${["Tous", "En attente", "Effectués"].map(f => `
+                <button
+                  type="button"
+                  onclick="setPaymentFilter('${f}')"
+                  class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${finState.paymentFilter === f ? "bg-asas-navy text-asas-lemon" : "bg-white border border-slate-200 text-slate-600"}"
+                >
+                  ${f}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4 mb-6">
+            <div class="panel p-5 border-l-4 border-l-amber-500">
+              <p class="text-xs font-bold text-amber-700 uppercase">Paiements en Attente / Impayés</p>
+              <p class="text-2xl font-extrabold text-asas-navy mt-1 tabular-nums">${formatMAD(pendingSum)}</p>
+              <p class="text-xs text-slate-500 mt-1">${pendingList.length} facture(s) en attente de règlement</p>
+            </div>
+
+            <div class="panel p-5 border-l-4 border-l-emerald-600">
+              <p class="text-xs font-bold text-emerald-700 uppercase">Paiements Effectués</p>
+              <p class="text-2xl font-extrabold text-emerald-700 mt-1 tabular-nums">${formatMAD(paidSum)}</p>
+              <p class="text-xs text-slate-500 mt-1">${paidList.length} facture(s) réglée(s)</p>
+            </div>
+          </div>
+
+          <div class="panel p-6 space-y-3">
+            ${displayed.map(inv => {
+              const ttc = calcTTC(inv.amountHT, inv.tvaRate);
+              const isPaid = inv.status === "Payée";
+              return `
+                <div class="p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-extrabold text-asas-navy">${inv.ref}</span>
+                      <span class="badge ${inv.statusClass}">${isPaid ? "Effectué" : "En attente"}</span>
+                    </div>
+                    <p class="text-sm font-bold text-asas-navy">${inv.project} — ${inv.client}</p>
+                    <p class="text-xs text-slate-500 tabular-nums">
+                      Montant TTC : <strong>${formatMAD(ttc)}</strong> ·
+                      ${isPaid ? `Payé le <strong>${inv.paidDate || "18/11/2026"}</strong>` : `Échéance prévue : <strong>${inv.dueDate}</strong>`}
+                    </p>
+                  </div>
+                  ${!isPaid
+                    ? `<button type="button" onclick="markInvoicePaid('${inv.ref}')" class="btn-lemon shrink-0">Valider le paiement</button>`
+                    : `<span class="badge badge-green shrink-0">Encaissé</span>`
+                  }
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } else if (finState.tab === "reports") {
+        // 5. CONSULTER LES RAPPORTS FINANCIERS
+        const totalHTInvoices = finState.invoices.reduce((s, i) => s + Number(i.amountHT || 0), 0);
+        const totalTVAInvoices = finState.invoices.reduce((s, i) => s + Math.round(Number(i.amountHT || 0) * (Number(i.tvaRate || 20) / 100)), 0);
+        const totalTTCInvoices = totalHTInvoices + totalTVAInvoices;
+
+        body.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <p class="text-xs font-bold text-asas-glacier uppercase tracking-widest">ÉTATS &amp; SYNTHÈSE · MAD</p>
+              <h1 class="font-editorial text-3xl sm:text-4xl font-bold mt-1">Consulter les rapports financiers</h1>
+            </div>
+            <button type="button" onclick="window.print()" class="btn-primary flex items-center gap-2 self-start sm:self-auto">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>Imprimer / Exporter PDF</span>
+            </button>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4 mb-6">
+            <div class="kpi">
+              <span class="text-xs font-bold text-slate-400 uppercase">Total Facturé HT</span>
+              <p class="text-xl font-extrabold text-asas-navy mt-2 tabular-nums">${formatMAD(totalHTInvoices)}</p>
+            </div>
+            <div class="kpi">
+              <span class="text-xs font-bold text-slate-400 uppercase">TVA Facturée (20%)</span>
+              <p class="text-xl font-extrabold text-asas-glacier mt-2 tabular-nums">${formatMAD(totalTVAInvoices)}</p>
+            </div>
+            <div class="kpi-navy">
+              <span class="text-xs font-bold text-asas-glacier uppercase">Total Facturé TTC</span>
+              <p class="text-xl font-extrabold text-asas-lemon mt-2 tabular-nums">${formatMAD(totalTTCInvoices)}</p>
+            </div>
+          </div>
+
+          <div class="panel p-6 overflow-x-auto">
+            <h2 class="font-editorial text-2xl font-bold mb-4">Rapport Financier Consolidé par Projet</h2>
+            <table class="w-full text-left border-collapse min-w-[720px]">
+              <thead>
+                <tr class="border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-400">
+                  <th class="py-3 px-3">Projet</th>
+                  <th class="py-3 px-3">Budget Prévisionnel</th>
+                  <th class="py-3 px-3">Dépenses Enregistrées</th>
+                  <th class="py-3 px-3">Solde Budgétaire</th>
+                  <th class="py-3 px-3">Taux Consommation</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs tabular-nums">
+                ${finState.budgets.map(b => {
+                  const pct = b.budgetPrevisionnel > 0 ? Math.round((b.depensesEnregistrees / b.budgetPrevisionnel) * 100) : 0;
+                  const solde = b.budgetPrevisionnel - b.depensesEnregistrees;
+                  return `
+                    <tr class="hover:bg-slate-50">
+                      <td class="py-3.5 px-3 font-bold text-asas-navy">${b.project} <span class="text-slate-400 font-normal">(${b.city})</span></td>
+                      <td class="py-3.5 px-3 font-semibold">${formatMAD(b.budgetPrevisionnel)}</td>
+                      <td class="py-3.5 px-3 font-semibold">${formatMAD(b.depensesEnregistrees)}</td>
+                      <td class="py-3.5 px-3 font-extrabold ${solde < 0 ? "text-rose-600" : "text-emerald-700"}">${formatMAD(solde)}</td>
+                      <td class="py-3.5 px-3"><span class="badge ${pct >= finState.budgetAlertThreshold ? "badge-red" : "badge-green"}">${pct}%</span></td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // MODALS & INTERACTIVE ACTIONS
+    // =========================================================================
+    function openEditBudgetModal(budgetId) {
+      const b = finState.budgets.find(item => item.id === budgetId);
+      if (!b) return;
+
+      document.getElementById("modal-kicker").textContent = "BUDGET PRÉVISIONNEL · MAD";
+      document.getElementById("modal-title").textContent = b.project;
+      document.getElementById("modal-body").innerHTML = `
+        <form onsubmit="saveBudgetEdit(event, '${b.id}')" class="space-y-4">
+          <div>
+            <label class="text-xs font-bold block mb-1.5">Budget prévisionnel (MAD)</label>
+            <input id="edit-budget-amount" type="number" min="0" step="1000" class="input tabular-nums" value="${b.budgetPrevisionnel}" required />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeFinanceModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer">Annuler</button>
+            <button type="submit" class="btn-lemon">Enregistrer le budget</button>
+          </div>
+        </form>
+      `;
+      document.getElementById("finance-modal").classList.add("open");
+    }
+
+    function saveBudgetEdit(e, budgetId) {
+      e.preventDefault();
+      const val = Number(document.getElementById("edit-budget-amount").value);
+      const b = finState.budgets.find(item => item.id === budgetId);
+      if (b && val >= 0) {
+        b.budgetPrevisionnel = val;
+        closeFinanceModal();
+        renderWorkspace();
+        showToast(`Budget prévisionnel mis à jour : ${formatMAD(val)}.`);
+      }
+    }
+
+    function updateAlertThreshold(val) {
+      const num = Number(val);
+      if (num >= 50 && num <= 100) {
+        finState.budgetAlertThreshold = num;
+        renderWorkspace();
+        showToast(`Seuil d'alerte budgétaire réglé à ${num}%.`);
+      }
+    }
+
+    function openExpenseModal() {
+      document.getElementById("modal-kicker").textContent = "ENREGISTRER UNE DÉPENSE · MAD";
+      document.getElementById("modal-title").textContent = "Nouvelle dépense chantier";
+      document.getElementById("modal-body").innerHTML = `
+        <form onsubmit="saveNewExpense(event)" class="space-y-4">
+          <div>
+            <label class="text-xs font-bold block mb-1.5">Projet</label>
+            <select id="exp-project" class="input">
+              ${finState.budgets.map(b => `<option value="${b.project}">${b.project}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1.5">Désignation de la dépense</label>
+            <input id="exp-item" type="text" class="input" placeholder="Ex: Béton prêt à l'emploi B25..." required />
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1.5">Fournisseur</label>
+            <input id="exp-supplier" type="text" class="input" placeholder="Ex: Ciments du Maroc" required />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-bold block mb-1.5">Montant HT (MAD)</label>
+              <input id="exp-ht" type="number" min="1" step="100" class="input tabular-nums" placeholder="250000" required />
+            </div>
+            <div>
+              <label class="text-xs font-bold block mb-1.5">TVA (%)</label>
+              <input id="exp-tva" type="number" min="0" max="30" class="input tabular-nums" value="20" required />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeFinanceModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer">Annuler</button>
+            <button type="submit" class="btn-lemon">Enregistrer la dépense</button>
+          </div>
+        </form>
+      `;
+      document.getElementById("finance-modal").classList.add("open");
+    }
+
+    function saveNewExpense(e) {
+      e.preventDefault();
+      const project = document.getElementById("exp-project").value;
+      const item = document.getElementById("exp-item").value.trim();
+      const supplier = document.getElementById("exp-supplier").value.trim();
+      const amountHT = Number(document.getElementById("exp-ht").value);
+      const tvaRate = Number(document.getElementById("exp-tva").value || 20);
+      const ttc = calcTTC(amountHT, tvaRate);
+
+      const newRef = "DEP-2026-" + Math.floor(400 + Math.random() * 599);
+      finState.expenses.unshift({
+        ref: newRef,
+        item,
+        supplier,
+        project,
+        date: "12/12/2026",
+        amountHT,
+        tvaRate,
+        flag: "Normal",
+        flagClass: "badge-green"
+      });
+
+      const bud = finState.budgets.find(b => b.project === project);
+      if (bud) bud.depensesEnregistrees += ttc;
+
+      closeFinanceModal();
+      renderWorkspace();
+      showToast(`Dépense ${newRef} enregistrée (${formatMAD(ttc)} TTC).`);
+    }
+
+    function openInvoiceModal() {
+      document.getElementById("modal-kicker").textContent = "FACTURATION · MAD";
+      document.getElementById("modal-title").textContent = "Créer une facture";
+      document.getElementById("modal-body").innerHTML = `
+        <form onsubmit="saveNewInvoice(event)" class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-bold block mb-1.5">Type de facture</label>
+              <select id="inv-kind" class="input">
+                <option value="Situation">Situation</option>
+                <option value="Acompte">Acompte</option>
+                <option value="Solde">Solde</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-bold block mb-1.5">Statut initial</label>
+              <select id="inv-status" class="input">
+                <option value="En attente">En attente</option>
+                <option value="Payée">Payée</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1.5">Projet</label>
+            <select id="inv-project" class="input">
+              ${finState.budgets.map(b => `<option value="${b.project}">${b.project}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1.5">Client / Maître d'Ouvrage</label>
+            <input id="inv-client" type="text" class="input" placeholder="Ex: Anfa Développement Immobilier SA" required />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-bold block mb-1.5">Montant HT (MAD)</label>
+              <input id="inv-ht" type="number" min="1" step="1000" class="input tabular-nums" placeholder="1500000" required />
+            </div>
+            <div>
+              <label class="text-xs font-bold block mb-1.5">Date d'échéance</label>
+              <input id="inv-due" type="text" class="input" value="30/12/2026" required />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeFinanceModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer">Annuler</button>
+            <button type="submit" class="btn-lemon">Créer la facture</button>
+          </div>
+        </form>
+      `;
+      document.getElementById("finance-modal").classList.add("open");
+    }
+
+    function saveNewInvoice(e) {
+      e.preventDefault();
+      const kind = document.getElementById("inv-kind").value;
+      const status = document.getElementById("inv-status").value;
+      const project = document.getElementById("inv-project").value;
+      const client = document.getElementById("inv-client").value.trim();
+      const amountHT = Number(document.getElementById("inv-ht").value);
+      const dueDate = document.getElementById("inv-due").value.trim();
+
+      const newRef = "FAC-2026-" + Math.floor(100 + Math.random() * 899);
+      finState.invoices.unshift({
+        ref: newRef,
+        kind,
+        project,
+        client,
+        amountHT,
+        tvaRate: 20,
+        issueDate: "12/12/2026",
+        dueDate,
+        paidDate: status === "Payée" ? "12/12/2026" : null,
+        status,
+        statusClass: status === "Payée" ? "badge-green" : "badge-amber"
+      });
+
+      closeFinanceModal();
+      renderWorkspace();
+      showToast(`Facture ${newRef} créée (${status}).`);
+    }
+
+    function markInvoicePaid(ref) {
+      const inv = finState.invoices.find(i => i.ref === ref);
+      if (inv) {
+        inv.status = "Payée";
+        inv.statusClass = "badge-green";
+        inv.paidDate = "12/12/2026";
+        renderWorkspace();
+        showToast(`Paiement validé pour la facture ${ref}.`);
+      }
+    }
+
+    function setInvoiceFilter(st) {
+      finState.invoiceFilter = st;
+      renderWorkspace();
+    }
+
+    function setPaymentFilter(f) {
+      finState.paymentFilter = f;
+      renderWorkspace();
+    }
+
+    function closeFinanceModal() {
+      document.getElementById("finance-modal").classList.remove("open");
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === "finance-modal") closeFinanceModal();
+    }
+
+    // =========================================================================
+    // SEARCH, NOTIFICATIONS & TOAST
+    // =========================================================================
+    function handleGlobalSearch(query) {
+      const q = query.trim().toLowerCase();
+      const drawer = document.getElementById("search-results-drawer");
+      const clearBtn = document.getElementById("clear-search-btn");
+      const grid = document.getElementById("search-results-grid");
+      const heading = document.getElementById("search-results-heading");
+
+      if (!q) {
+        drawer.classList.add("hidden");
+        clearBtn.classList.add("hidden");
+        return;
+      }
+
+      clearBtn.classList.remove("hidden");
+      const results = [];
+
+      finState.budgets.forEach(b => {
+        if (b.project.toLowerCase().includes(q) || b.city.toLowerCase().includes(q)) {
+          results.push({ type: "Budget", title: b.project, sub: formatMAD(b.budgetPrevisionnel), action: "selectTab('budget'); clearSearch();" });
+        }
+      });
+
+      finState.expenses.forEach(ex => {
+        if (ex.ref.toLowerCase().includes(q) || ex.item.toLowerCase().includes(q) || ex.supplier.toLowerCase().includes(q)) {
+          results.push({ type: "Dépense", title: `${ex.ref} · ${ex.item}`, sub: formatMAD(calcTTC(ex.amountHT, ex.tvaRate)), action: "selectTab('expenses'); clearSearch();" });
+        }
+      });
+
+      finState.invoices.forEach(inv => {
+        if (inv.ref.toLowerCase().includes(q) || inv.project.toLowerCase().includes(q) || inv.client.toLowerCase().includes(q)) {
+          results.push({ type: "Facture", title: `${inv.ref} (${inv.status})`, sub: formatMAD(calcTTC(inv.amountHT, inv.tvaRate)), action: "selectTab('invoices'); clearSearch();" });
+        }
+      });
+
+      heading.textContent = `${results.length} résultat(s) pour "${query}"`;
+      grid.innerHTML = results.length
+        ? results.map(r => `
+            <div onclick="${r.action}" class="p-3 rounded-xl border border-slate-200 hover:border-asas-glacier bg-slate-50 cursor-pointer">
+              <span class="text-[10px] font-extrabold uppercase text-asas-glacier">${r.type}</span>
+              <p class="font-bold text-asas-navy mt-0.5 truncate">${r.title}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">${r.sub}</p>
+            </div>
+          `).join("")
+        : `<p class="text-slate-500 col-span-full">Aucun résultat trouvé.</p>`;
+
+      drawer.classList.remove("hidden");
+    }
+
+    function clearSearch() {
+      document.getElementById("global-search").value = "";
+      document.getElementById("search-results-drawer").classList.add("hidden");
+      document.getElementById("clear-search-btn").classList.add("hidden");
+    }
+
+    function toggleNotifPopover() {
+      document.getElementById("notif-popover").classList.toggle("hidden");
+    }
+
+    function markNotifsRead() {
+      document.getElementById("notif-count").classList.add("hidden");
+      document.getElementById("notif-popover").classList.add("hidden");
+      showToast("Alertes marquées comme lues.");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.style.display = "none";
+      }, 3200);
+    }
+
+    lucide.createIcons();
+  </script>
+</body>
+</html>

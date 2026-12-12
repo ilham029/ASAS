@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASAS — Espace Client (Maître d'Ouvrage)</title>
+
+    <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Charte Graphique ASAS -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        asas: {
+                            navy: '#081341',
+                            glacier: '#5DA2E4',
+                            lemon: '#ECE320',
+                            surface: '#F8FAFC',
+                        }
+                    },
+                    fontFamily: {
+                        editorial: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .view-animate { animation: fadeIn 0.2s ease-out forwards; }
+        @media print {
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area { position: absolute; left: 0; top: 0; width: 100%; background: #fff; color: #081341; }
+        }
+    </style>
+</head>
+<body class="bg-asas-surface text-asas-navy font-sans antialiased selection:bg-asas-lemon selection:text-asas-navy overflow-x-hidden">
+
+    <!-- BACKDROP MOBILE -->
+    <div id="mobile-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-30 bg-asas-navy/60 backdrop-blur-[1px] hidden lg:hidden"></div>
+
+    <div class="min-h-screen flex flex-col lg:flex-row">
+
+        <!-- ================================================================= -->
+        <!-- SIDEBAR GAUCHE (ESPACE CLIENT — MAÎTRE D'OUVRAGE)                 -->
+        <!-- ================================================================= -->
+        <aside id="client-sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-asas-navy text-white flex flex-col justify-between p-5 border-r border-white/10 transform -translate-x-full lg:translate-x-0 lg:static lg:shrink-0 transition-transform duration-200 ease-out">
+            <div class="min-h-0 flex-1 flex flex-col">
+                <!-- Emblème ASAS + Espace Client + Badge CLIENT -->
+                <div class="flex items-center justify-between pb-4 border-b border-white/10 shrink-0">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-white/[0.08] border border-white/15 flex items-center justify-center shrink-0">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <polygon points="12,2 22,12 12,22 2,12" stroke="#5DA2E4" stroke-width="1.8" fill="none"/>
+                                <polygon points="12,7 17,12 12,17 7,12" fill="#ECE320"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="font-editorial text-2xl font-bold tracking-[0.12em] block leading-none text-white">ASAS</span>
+                            <span class="text-[9px] uppercase tracking-[0.16em] text-asas-glacier font-bold block mt-1">Portail Client · MOA</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-asas-lemon font-bold uppercase tracking-wider">
+                            CLIENT
+                        </span>
+                        <button type="button" onclick="toggleMobileSidebar(false)" aria-label="Fermer le menu" class="lg:hidden p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigation Client -->
+                <nav id="client-sidebar-nav" class="mt-5 space-y-1.5 text-xs font-semibold overflow-y-auto pr-1" aria-label="Navigation Espace Client"></nav>
+            </div>
+
+            <!-- Profil Actif en bas de Sidebar -->
+            <div class="pt-4 border-t border-white/10 shrink-0">
+                <div class="flex items-center gap-3 px-2 py-1">
+                    <div class="w-10 h-10 rounded-full bg-asas-glacier/20 border border-asas-glacier/40 flex items-center justify-center text-xs font-extrabold text-asas-lemon shrink-0">
+                        YT
+                    </div>
+                    <div class="min-w-0 leading-tight">
+                        <p class="text-xs font-bold text-white truncate">M. Youssef Tazi</p>
+                        <p class="text-[11px] font-semibold text-asas-glacier truncate mt-0.5">Maître d'Ouvrage · Client</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ================================================================= -->
+        <!-- ZONE PRINCIPALE                                                   -->
+        <!-- ================================================================= -->
+        <div class="flex-1 flex flex-col min-w-0">
+
+            <!-- BOUTONS D'ACTION RAPIDES SANS CONTENEUR -->
+            <div class="px-4 sm:px-8 pt-4 sm:pt-6 flex items-center justify-between lg:justify-end gap-3 max-w-[1440px] w-full mx-auto">
+                <button type="button" onclick="toggleMobileSidebar(true)" aria-label="Ouvrir le menu" class="lg:hidden p-2 rounded-xl border border-slate-200 bg-white text-asas-navy hover:bg-asas-surface transition cursor-pointer shrink-0">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+
+                <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                    <!-- Accès rapide Chat Intervenants -->
+                    <button type="button" onclick="navigateTo('chat')" class="inline-flex items-center gap-2 px-3.5 h-9 sm:h-10 rounded-xl bg-white border border-slate-200 hover:border-asas-navy/40 text-xs font-bold text-asas-navy transition cursor-pointer">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                        <span class="hidden sm:inline">Chat Intervenants</span>
+                        <span id="header-chat-badge" class="hidden px-1.5 py-0.5 rounded-full bg-asas-lemon text-asas-navy text-[10px] font-extrabold tabular-nums">0</span>
+                    </button>
+
+                    <!-- Cloche Notifications -->
+                    <div class="relative">
+                        <button type="button" id="notif-trigger-btn" onclick="toggleNotifPanel()" aria-label="Notifications" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-slate-200 bg-white flex items-center justify-center text-asas-navy hover:bg-asas-surface hover:border-asas-navy/40 transition cursor-pointer">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                            </svg>
+                            <span id="notif-counter" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-asas-navy text-asas-lemon text-[10px] font-extrabold items-center justify-center tabular-nums shadow-sm">0</span>
+                        </button>
+
+                        <div id="notif-panel" class="hidden fixed sm:absolute right-3 sm:right-0 left-3 sm:left-auto top-16 sm:top-12 z-40 sm:w-96 bg-white rounded-2xl border border-slate-200 shadow-xl p-5">
+                            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                                <h3 class="font-editorial text-xl font-semibold text-asas-navy">Notifications Projet</h3>
+                                <button type="button" onclick="markNotificationsRead()" class="text-[11px] font-bold text-asas-glacier hover:underline cursor-pointer">
+                                    Tout marquer lu
+                                </button>
+                            </div>
+                            <div id="notif-items-list" class="mt-3 space-y-2 max-h-72 overflow-y-auto"></div>
+                        </div>
+                    </div>
+
+                    <!-- Bouton Déconnexion -->
+                    <button type="button" onclick="openLogoutModal()" aria-label="Déconnexion" title="Se déconnecter" class="inline-flex items-center justify-center gap-2 px-2.5 sm:px-3.5 h-9 sm:h-10 rounded-xl border border-slate-200 bg-white text-xs font-bold text-asas-navy hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition cursor-pointer">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
+                        <span class="hidden md:inline">Déconnexion</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- CONTENEUR DYNAMIQUE DES VUES -->
+            <main id="workspace-main" class="flex-1 px-4 sm:px-8 pt-4 pb-8 max-w-[1440px] w-full mx-auto"></main>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ÉCRAN DE DÉCONNEXION                                                  -->
+    <!-- ===================================================================== -->
+    <div id="logout-screen" class="fixed inset-0 z-50 hidden bg-asas-navy text-white flex-col items-center justify-center p-6 text-center">
+        <div class="max-w-md w-full bg-white/[0.06] border border-white/15 rounded-2xl p-8 space-y-5">
+            <div class="w-16 h-16 rounded-full bg-asas-glacier/20 border border-asas-glacier/40 flex items-center justify-center mx-auto text-base font-extrabold text-asas-lemon">
+                YT
+            </div>
+            <div>
+                <span class="font-editorial text-3xl font-bold tracking-[0.14em] block">ASAS</span>
+                <p class="text-xs text-asas-glacier uppercase tracking-widest font-bold mt-1">M. Youssef Tazi · Maître d'Ouvrage</p>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                Session Espace Client verrouillée. Vos consultations (avancement, budget, factures, documents) et vos échanges avec les intervenants sont sauvegardés.
+            </p>
+            <button type="button" onclick="reconnectSession()" class="w-full py-3 rounded-xl bg-asas-lemon text-asas-navy text-xs font-bold hover:brightness-95 transition cursor-pointer">
+                Reprendre mon Espace Client
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE UNIVERSELLE                                                    -->
+    <!-- ===================================================================== -->
+    <div id="app-modal" class="fixed inset-0 z-50 hidden bg-asas-navy/60 backdrop-blur-[1px] items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-8">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100 gap-3">
+                <h3 id="app-modal-title" class="font-editorial text-2xl sm:text-3xl font-semibold text-asas-navy">Titre</h3>
+                <button type="button" onclick="closeModal()" aria-label="Fermer" class="w-9 h-9 rounded-xl bg-asas-surface text-slate-500 hover:text-asas-navy flex items-center justify-center shrink-0 cursor-pointer">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div id="app-modal-body" class="mt-5"></div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="app-toast" class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 hidden bg-asas-navy text-white px-5 py-3 rounded-xl shadow-lg border border-asas-glacier/40 text-xs font-semibold items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-asas-lemon shrink-0"></span>
+        <span id="app-toast-text">Enregistré</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MOTEUR MÉTIER ASAS — ESPACE CLIENT (CONSULTATION & INTERVENANTS)      -->
+    <!-- ===================================================================== -->
+    <script>
+        const STORAGE_KEY = 'asas_espace_client_v1';
+
+        const ICONS = {
+            overview: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>',
+            avancement: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>',
+            budget: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>',
+            factures: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>',
+            documents: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>',
+            intervenants: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
+            chat: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>'
+        };
+
+        const DEFAULT_STATE = {
+            activeRoute: 'overview',
+            activeChatIntervenantId: 'INT-01',
+
+            project: {
+                code: 'CLI-ASAS-2026-01',
+                name: 'Résidence Les Jardins d’Anfa — R+7',
+                city: 'Casablanca',
+                location: 'Quartier Anfa, Casablanca',
+                organization: 'Anfa Développement Immobilier SA',
+                startDate: '15/01/2026',
+                deadline: '30/04/2027',
+                status: 'En cours · Planning respecté',
+                progress: 76.4,
+                currentPhase: 'Second Œuvre, Façades Vitrées & Lots Techniques',
+                summary: 'Ensemble résidentiel R+7 de 42 appartements haut standing avec 2 niveaux de sous-sol, aménagements paysagers et locaux techniques.',
+
+                // Données Budget & Dépenses
+                budget: {
+                    total: 28500000,
+                    depensesEngagees: 20850000,
+                    montantPaye: 18450000,
+                    resteAPayer: 2400000,
+                    resteDisponible: 7650000,
+                    lots: [
+                        { poste: 'Gros Œuvre & Structure Béton', prevu: 11200000, depense: 11200000, taux: 100 },
+                        { poste: 'Second Œuvre & Revêtements', prevu: 7800000, depense: 5150000, taux: 66 },
+                        { poste: 'Lots Techniques (CVC, Élec, Ascenseurs)', prevu: 6100000, depense: 3100000, taux: 51 },
+                        { poste: 'Façades Vitrées & Aménagements Ext.', prevu: 3400000, depense: 1400000, taux: 41 }
+                    ]
+                },
+
+                // Données Avancement & Jalons
+                milestones: [
+                    { title: 'Terrassements & Fondations Spéciales', progress: 100, status: 'Achevé', date: '28/02/2026' },
+                    { title: 'Gros Œuvre & Élévation R+7', progress: 100, status: 'Validé PV', date: '12/09/2026' },
+                    { title: 'Étanchéité, Maçonnerie & Enduits', progress: 85, status: 'En cours', date: '20/12/2026' },
+                    { title: 'Menuiserie Aluminium & Façades Vitrées', progress: 62, status: 'En cours', date: '15/02/2027' },
+                    { title: 'CVC, Plomberie, Électricité & Ascenseurs', progress: 48, status: 'En cours', date: '15/03/2027' },
+                    { title: 'Finitions & Réception Provisoire', progress: 15, status: 'Planifié', date: '30/04/2027' }
+                ],
+
+                // Données Factures & Paiements
+                invoices: [
+                    { ref: 'FAC-2026-001', objet: 'Acompte démarrage & Terrassement', date: '20/01/2026', montantTTC: 4200000, mode: 'Virement bancaire', statut: 'Payée' },
+                    { ref: 'FAC-2026-002', objet: 'Situation n°2 — Fondations & Sous-sol', date: '18/04/2026', montantTTC: 5100000, mode: 'Virement bancaire', statut: 'Payée' },
+                    { ref: 'FAC-2026-003', objet: 'Situation n°3 — Élévation R+4', date: '25/07/2026', montantTTC: 4850000, mode: 'Virement bancaire', statut: 'Payée' },
+                    { ref: 'FAC-2026-004', objet: 'Situation n°4 — Dalle R+7 & Maçonnerie', date: '14/10/2026', montantTTC: 4300000, mode: 'Virement bancaire', statut: 'Payée' },
+                    { ref: 'FAC-2026-005', objet: 'Situation n°5 — Façades & Lots Techniques', date: '05/12/2026', montantTTC: 2400000, mode: 'À régler sous 15j', statut: 'En attente' }
+                ],
+
+                // Données Documents du Projet
+                documents: [
+                    { code: 'DOC-01', titre: 'Plans d’Exécution Architecture — Indice D', categorie: 'Plans', auteur: 'Architecte', date: '02/12/2026', taille: '14,2 MB' },
+                    { code: 'DOC-02', titre: 'Note de Calcul Structure & Ferraillage R+7', categorie: 'Études BET', auteur: 'Ingénieur BET', date: '18/11/2026', taille: '6,8 MB' },
+                    { code: 'DOC-03', titre: 'PV de Réception Dalle R+6 & Essais Béton', categorie: 'PV & Rapports', auteur: 'Chef de chantier', date: '28/11/2026', taille: '3,1 MB' },
+                    { code: 'DOC-04', titre: 'Rapport Hebdomadaire d’Avancement S49 + Photos', categorie: 'PV & Rapports', auteur: 'Chef de projet', date: '09/12/2026', taille: '9,5 MB' },
+                    { code: 'DOC-05', titre: 'Décompte Financier & Situation n°5 (MAD)', categorie: 'Finance', auteur: 'Responsable financier', date: '05/12/2026', taille: '1,9 MB' },
+                    { code: 'DOC-06', titre: 'Fiches Techniques Menuiserie Alu & Vitrage', categorie: 'Fournitures', auteur: 'Fournisseur', date: '22/11/2026', taille: '4,4 MB' }
+                ]
+            },
+
+            // Les 8 Intervenants avec motif précis de communication client
+            intervenants: [
+                {
+                    id: 'INT-01',
+                    role: 'Chef de projet',
+                    name: 'Mme Salma Bennani',
+                    initials: 'SB',
+                    objet: 'Suivi du projet, décisions, retards et coordination',
+                    tag: 'Coordination',
+                    online: true,
+                    phone: '+212 6 61 42 18 90'
+                },
+                {
+                    id: 'INT-02',
+                    role: 'Chef de chantier',
+                    name: 'M. Karim El Mansouri',
+                    initials: 'KE',
+                    objet: 'Avancement des travaux, problèmes sur le terrain et photos',
+                    tag: 'Terrain & Photos',
+                    online: true,
+                    phone: '+212 6 62 11 45 78'
+                },
+                {
+                    id: 'INT-03',
+                    role: 'Bureau d’études',
+                    name: 'B.E.T. Atlas Structure',
+                    initials: 'BE',
+                    objet: 'Études techniques, plans et modifications',
+                    tag: 'Technique & Plans',
+                    online: true,
+                    phone: '+212 5 22 48 90 10'
+                },
+                {
+                    id: 'INT-04',
+                    role: 'Architecte',
+                    name: 'Cabinet ArchiMed',
+                    initials: 'AR',
+                    objet: 'Conception architecturale et changements de design',
+                    tag: 'Design & Architecture',
+                    online: true,
+                    phone: '+212 5 22 39 74 22'
+                },
+                {
+                    id: 'INT-05',
+                    role: 'Ingénieur BET',
+                    name: 'M. Mehdi Chraibi',
+                    initials: 'MC',
+                    objet: 'Calculs techniques et études d’ingénierie',
+                    tag: 'Calculs Ingénierie',
+                    online: false,
+                    phone: '+212 6 61 95 70 44'
+                },
+                {
+                    id: 'INT-06',
+                    role: 'Responsable financier',
+                    name: 'Mme Nadia Alami',
+                    initials: 'NA',
+                    objet: 'Budget, factures et paiements',
+                    tag: 'Budget & Factures',
+                    online: true,
+                    phone: '+212 6 63 80 12 55'
+                },
+                {
+                    id: 'INT-07',
+                    role: 'Entreprise de construction',
+                    name: 'SOGETRA BTP Maroc',
+                    initials: 'EC',
+                    objet: 'Travaux, matériaux et délais',
+                    tag: 'Exécution & Délais',
+                    online: true,
+                    phone: '+212 5 22 65 31 09'
+                },
+                {
+                    id: 'INT-08',
+                    role: 'Fournisseur',
+                    name: 'Matériaux & Équipements Pro',
+                    initials: 'FR',
+                    objet: 'Informations sur les matériaux et livraisons, si nécessaire',
+                    tag: 'Si nécessaire',
+                    online: false,
+                    phone: '+212 5 22 71 04 88'
+                }
+            ],
+
+            chats: {
+                'INT-01': [
+                    { id: 'C-1', sender: 'INTERVENANT', subject: 'Suivi du projet, décisions, retards et coordination', text: 'Bonjour M. Tazi, l’avancement global est passé à 76,4%. Toutes les décisions validées lors de la dernière réunion sont intégrées au planning.', time: '09:30', read: true },
+                    { id: 'C-2', sender: 'CLIENT', subject: 'Suivi du projet, décisions, retards et coordination', text: 'Bonjour Salma, merci pour la mise à jour. Pouvez-vous me confirmer la date de pose des ascenseurs ?', time: '09:45', read: true },
+                    { id: 'C-3', sender: 'INTERVENANT', subject: 'Suivi du projet, décisions, retards et coordination', text: 'La livraison des équipements ascenseurs est confirmée pour le 12 janvier sans impact sur le délai final.', time: '10:15', read: false }
+                ],
+                'INT-02': [
+                    { id: 'C-4', sender: 'INTERVENANT', subject: 'Avancement des travaux, problèmes sur le terrain et photos', text: 'Bonjour M. Tazi, les photos de l’avancement de la façade vitrée R+4 sont disponibles dans le rapport S49 (DOC-04).', time: 'Hier 17:40', read: false }
+                ],
+                'INT-03': [
+                    { id: 'C-5', sender: 'INTERVENANT', subject: 'Études techniques, plans et modifications', text: 'Les plans techniques modifiés des gaines CVC du sous-sol sont validés.', time: '10/12', read: true }
+                ],
+                'INT-04': [
+                    { id: 'C-6', sender: 'INTERVENANT', subject: 'Conception architecturale et changements de design', text: 'Bonjour M. Tazi, les échantillons de marbre pour le hall d’entrée sont prêts à votre validation.', time: '09/12', read: true }
+                ],
+                'INT-05': [
+                    { id: 'C-7', sender: 'INTERVENANT', subject: 'Calculs techniques et études d’ingénierie', text: 'La note de calcul structure R+7 (DOC-02) est classée dans votre espace documents.', time: '05/12', read: true }
+                ],
+                'INT-06': [
+                    { id: 'C-8', sender: 'INTERVENANT', subject: 'Budget, factures et paiements', text: 'Bonjour M. Tazi, la facture FAC-2026-005 (Situation n°5 de 2 400 000 MAD TTC) est disponible dans votre rubrique Factures & Paiements.', time: '05/12', read: true }
+                ],
+                'INT-07': [
+                    { id: 'C-9', sender: 'INTERVENANT', subject: 'Travaux, matériaux et délais', text: 'Les équipes second œuvre ont été renforcées pour maintenir la cadence sur les étages R+5 à R+7.', time: '04/12', read: true }
+                ],
+                'INT-08': [
+                    { id: 'C-10', sender: 'INTERVENANT', subject: 'Informations sur les matériaux et livraisons, si nécessaire', text: 'Fiches techniques des profilés aluminium et double vitrage transmises (DOC-06).', time: '22/11', read: true }
+                ]
+            },
+
+            notifications: [
+                { id: 'N-1', text: 'Nouveau message du Chef de projet (Mme Salma Bennani) sur le planning ascenseurs.', route: 'chat', intervenantId: 'INT-01', read: false },
+                { id: 'N-2', text: 'Nouvelles photos terrain partagées par le Chef de chantier (M. Karim El Mansouri).', route: 'chat', intervenantId: 'INT-02', read: false },
+                { id: 'N-3', text: 'Facture FAC-2026-005 (2 400 000 MAD TTC) disponible dans Factures & Paiements.', route: 'factures', read: true }
+            ]
+        };
+
+        let appState = loadAppState();
+        let docFilterCategory = 'Tous';
+        let chatSearchQuery = '';
+        let selectedSubjectPreset = '';
+
+        function loadAppState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+
+        function saveAppState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {}
+        }
+
+        // =====================================================================
+        // HELPERS
+        // =====================================================================
+        function formatMAD(num) {
+            return Number(num).toLocaleString('fr-MA') + ' MAD';
+        }
+
+        function getIntervenant(id) {
+            return appState.intervenants.find(i => i.id === id);
+        }
+
+        function getUnreadChatCount() {
+            let count = 0;
+            Object.values(appState.chats).forEach(list => {
+                list.forEach(msg => {
+                    if (msg.sender === 'INTERVENANT' && !msg.read) count++;
+                });
+            });
+            return count;
+        }
+
+        function getIntervenantUnreadCount(intervenantId) {
+            const list = appState.chats[intervenantId] || [];
+            return list.filter(m => m.sender === 'INTERVENANT' && !m.read).length;
+        }
+
+        // =====================================================================
+        // NAVIGATION
+        // =====================================================================
+        function getNavItems() {
+            const unreadChats = getUnreadChatCount();
+            return [
+                { id: 'overview', label: 'Vue d’ensemble Client', icon: ICONS.overview },
+                { id: 'avancement', label: 'Avancement du projet', icon: ICONS.avancement },
+                { id: 'budget', label: 'Budget & Dépenses', icon: ICONS.budget },
+                { id: 'factures', label: 'Factures & Paiements', icon: ICONS.factures },
+                { id: 'documents', label: 'Documents du projet', icon: ICONS.documents },
+                { id: 'intervenants', label: 'Accès Intervenants (8)', icon: ICONS.intervenants },
+                { id: 'chat', label: 'Chat Intervenants', icon: ICONS.chat, badge: unreadChats || null }
+            ];
+        }
+
+        function navigateTo(route, opts = {}) {
+            appState.activeRoute = route;
+            if (opts.intervenantId) {
+                appState.activeChatIntervenantId = opts.intervenantId;
+                const found = getIntervenant(opts.intervenantId);
+                selectedSubjectPreset = found ? found.objet : '';
+                markChatThreadRead(opts.intervenantId);
+            }
+            if (route === 'chat' && appState.activeChatIntervenantId) {
+                markChatThreadRead(appState.activeChatIntervenantId);
+            }
+            saveAppState();
+            toggleMobileSidebar(false);
+            renderApp();
+        }
+
+        function toggleMobileSidebar(open) {
+            const sb = document.getElementById('client-sidebar');
+            const bd = document.getElementById('mobile-backdrop');
+            if (open) {
+                sb.classList.remove('-translate-x-full');
+                bd.classList.remove('hidden');
+            } else {
+                sb.classList.add('-translate-x-full');
+                bd.classList.add('hidden');
+            }
+        }
+
+        // =====================================================================
+        // NOTIFICATIONS & SESSION
+        // =====================================================================
+        function toggleNotifPanel() {
+            document.getElementById('notif-panel').classList.toggle('hidden');
+        }
+
+        document.addEventListener('click', function (e) {
+            const panel = document.getElementById('notif-panel');
+            const trigger = document.getElementById('notif-trigger-btn');
+            if (panel && !panel.classList.contains('hidden')) {
+                if (!panel.contains(e.target) && !trigger.contains(e.target)) {
+                    panel.classList.add('hidden');
+                }
+            }
+        });
+
+        function markNotificationsRead() {
+            appState.notifications.forEach(n => n.read = true);
+            saveAppState();
+            renderApp();
+        }
+
+        function openNotificationItem(id) {
+            const n = appState.notifications.find(item => item.id === id);
+            if (!n) return;
+            n.read = true;
+            saveAppState();
+            document.getElementById('notif-panel').classList.add('hidden');
+            navigateTo(n.route || 'overview', n.intervenantId ? { intervenantId: n.intervenantId } : {});
+        }
+
+        function openLogoutModal() {
+            openModal('Déconnexion Espace Client', `
+                <div class="space-y-4 text-xs">
+                    <p class="text-slate-600 leading-relaxed">
+                        Voulez-vous verrouiller la session client de <strong>M. Youssef Tazi</strong> ?
+                    </p>
+                    <div class="flex justify-end gap-2.5 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 font-bold text-slate-600 cursor-pointer">Rester connecté</button>
+                        <button type="button" onclick="confirmLogout()" class="px-5 py-2 rounded-xl bg-asas-navy text-white font-bold cursor-pointer">Se déconnecter</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function confirmLogout() {
+            closeModal();
+            toggleMobileSidebar(false);
+            const scr = document.getElementById('logout-screen');
+            scr.classList.remove('hidden');
+            scr.classList.add('flex');
+        }
+
+        function reconnectSession() {
+            const scr = document.getElementById('logout-screen');
+            scr.classList.add('hidden');
+            scr.classList.remove('flex');
+            showToast('Session Espace Client réactivée.');
+        }
+
+        // =====================================================================
+        // RENDU SHELL PRINCIPAL
+        // =====================================================================
+        function renderApp() {
+            const navItems = getNavItems();
+            if (!navItems.some(n => n.id === appState.activeRoute)) {
+                appState.activeRoute = 'overview';
+            }
+
+            // Sidebar
+            document.getElementById('client-sidebar-nav').innerHTML = navItems.map(item => {
+                const active = item.id === appState.activeRoute;
+                const cls = active
+                    ? 'w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-asas-lemon text-asas-navy font-bold transition cursor-pointer'
+                    : 'w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-slate-300 hover:bg-white/5 hover:text-white transition text-left cursor-pointer';
+                const badgeHtml = item.badge
+                    ? `<span class="text-[10px] px-2 py-0.5 rounded-full font-extrabold tabular-nums ${active ? 'bg-asas-navy text-asas-lemon' : 'bg-asas-lemon text-asas-navy'}">${item.badge}</span>`
+                    : '';
+                return `
+                    <button type="button" onclick="navigateTo('${item.id}')" class="${cls}">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <span class="shrink-0">${item.icon}</span>
+                            <span class="truncate">${item.label}</span>
+                        </span>
+                        ${badgeHtml}
+                    </button>
+                `;
+            }).join('');
+
+            // Header Chat Badge
+            const unreadChats = getUnreadChatCount();
+            const chatBadge = document.getElementById('header-chat-badge');
+            if (unreadChats > 0) {
+                chatBadge.textContent = unreadChats;
+                chatBadge.classList.remove('hidden');
+            } else {
+                chatBadge.classList.add('hidden');
+            }
+
+            // Notifications
+            const unreadNotifs = appState.notifications.filter(n => !n.read).length;
+            const notifCounter = document.getElementById('notif-counter');
+            if (unreadNotifs > 0) {
+                notifCounter.textContent = unreadNotifs;
+                notifCounter.classList.remove('hidden');
+                notifCounter.classList.add('flex');
+            } else {
+                notifCounter.classList.add('hidden');
+                notifCounter.classList.remove('flex');
+            }
+
+            document.getElementById('notif-items-list').innerHTML = appState.notifications.length
+                ? appState.notifications.map(n => `
+                    <div onclick="openNotificationItem('${n.id}')" class="p-3 rounded-xl border border-slate-100 hover:bg-asas-surface cursor-pointer text-xs flex items-center gap-2.5">
+                        <span class="w-2 h-2 rounded-full shrink-0 ${n.read ? 'bg-slate-300' : 'bg-asas-lemon ring-2 ring-asas-navy'}"></span>
+                        <span class="font-semibold text-asas-navy">${n.text}</span>
+                    </div>
+                `).join('')
+                : `<p class="text-xs text-slate-400 text-center py-4">Aucune notification.</p>`;
+
+            // Vue active
+            document.getElementById('workspace-main').innerHTML = `<div class="view-animate space-y-6">${renderActiveRoute()}</div>`;
+        }
+
+        function renderActiveRoute() {
+            switch (appState.activeRoute) {
+                case 'overview': return renderClientOverview();
+                case 'avancement': return renderClientAvancement();
+                case 'budget': return renderClientBudget();
+                case 'factures': return renderClientFactures();
+                case 'documents': return renderClientDocuments();
+                case 'intervenants': return renderClientIntervenants();
+                case 'chat': return renderClientChat();
+                default: return renderClientOverview();
+            }
+        }
+
+        // =====================================================================
+        // 1. VUE D'ENSEMBLE CLIENT (4 CONSULTATIONS + ACCÈS INTERVENANTS)
+        // =====================================================================
+        function renderClientOverview() {
+            const p = appState.project;
+            const pendingCount = p.invoices.filter(i => i.statut === 'En attente').length;
+
+            return `
+                <!-- Bannière Projet & Code Client -->
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <p class="text-xs font-bold text-asas-glacier">Code Client : ${p.code} • ${p.location}</p>
+                        <h1 class="font-editorial text-3xl sm:text-4xl font-semibold text-asas-navy mt-1">
+                            ${p.name}
+                        </h1>
+                        <p class="text-xs text-slate-500 mt-1">
+                            Phase actuelle : <strong class="text-asas-navy">${p.currentPhase}</strong> • Livraison prévue : <strong class="text-asas-navy tabular-nums">${p.deadline}</strong>
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2.5 shrink-0">
+                        <button type="button" onclick="navigateTo('documents')" class="px-4 py-2.5 rounded-xl bg-asas-lemon text-asas-navy text-xs font-bold hover:brightness-95 transition cursor-pointer">
+                            Accéder aux documents
+                        </button>
+                        <button type="button" onclick="navigateTo('intervenants')" class="px-4 py-2.5 rounded-xl bg-asas-navy text-white text-xs font-bold hover:bg-asas-navy/90 transition cursor-pointer">
+                            Contacter un intervenant
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4 KPIs de Consultation Client -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div onclick="navigateTo('avancement')" class="bg-white p-5 rounded-2xl border border-slate-200/90 hover:border-asas-navy/40 transition cursor-pointer">
+                        <span class="text-[10px] uppercase tracking-wider font-bold text-slate-400">1. Avancement du projet</span>
+                        <p class="text-3xl font-extrabold text-asas-navy mt-1.5 tabular-nums">${p.progress}%</p>
+                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2">
+                            <div class="h-full bg-asas-navy rounded-full" style="width: ${p.progress}%"></div>
+                        </div>
+                        <span class="text-[11px] text-emerald-700 font-semibold mt-1.5 block">${p.status} →</span>
+                    </div>
+
+                    <div onclick="navigateTo('budget')" class="bg-white p-5 rounded-2xl border border-slate-200/90 hover:border-asas-navy/40 transition cursor-pointer">
+                        <span class="text-[10px] uppercase tracking-wider font-bold text-slate-400">2. Budget & Dépenses</span>
+                        <p class="text-2xl font-extrabold text-asas-glacier mt-1.5 tabular-nums">${formatMAD(p.budget.depensesEngagees)}</p>
+                        <span class="text-[11px] text-slate-500 mt-1 block">Sur un budget de <strong class="text-asas-navy">${formatMAD(p.budget.total)}</strong></span>
+                    </div>
+
+                    <div onclick="navigateTo('factures')" class="bg-white p-5 rounded-2xl border border-slate-200/90 hover:border-asas-navy/40 transition cursor-pointer">
+                        <span class="text-[10px] uppercase tracking-wider font-bold text-slate-400">3. Factures & Paiements</span>
+                        <p class="text-2xl font-extrabold text-emerald-700 mt-1.5 tabular-nums">${formatMAD(p.budget.montantPaye)}</p>
+                        <span class="text-[11px] text-amber-700 font-semibold mt-1 block">${pendingCount} facture(s) en attente (${formatMAD(p.budget.resteAPayer)})</span>
+                    </div>
+
+                    <div onclick="navigateTo('documents')" class="bg-asas-navy text-white p-5 rounded-2xl border border-asas-navy hover:brightness-110 transition cursor-pointer">
+                        <span class="text-[10px] uppercase tracking-wider font-bold text-asas-glacier">4. Documents du projet</span>
+                        <p class="text-3xl font-extrabold text-asas-lemon mt-1.5 tabular-nums">${p.documents.length} Fichiers</p>
+                        <span class="text-[11px] text-slate-300 mt-1 block">Plans, Études BET, PV & Factures →</span>
+                    </div>
+                </div>
+
+                <!-- Tableau des Intervenants autorisés (Accès direct communication) -->
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 space-y-4 text-xs">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-editorial text-2xl font-semibold text-asas-navy">Accès Communication avec les Intervenants</h2>
+                            <p class="text-slate-500">Vous disposez d’un accès direct pour échanger avec chaque intervenant selon son périmètre.</p>
+                        </div>
+                        <button type="button" onclick="navigateTo('chat')" class="px-4 py-2 rounded-xl bg-asas-lemon text-asas-navy font-bold hover:brightness-95 transition cursor-pointer self-start sm:self-auto">
+                            Ouvrir la messagerie →
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        ${appState.intervenants.map(item => `
+                            <div class="p-4 rounded-2xl bg-asas-surface border border-slate-200/80 flex flex-col justify-between space-y-3">
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white border border-slate-200 text-asas-navy">${item.tag}</span>
+                                        <span class="w-2 h-2 rounded-full ${item.online ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
+                                    </div>
+                                    <h3 class="font-bold text-sm text-asas-navy">${item.role}</h3>
+                                    <p class="text-[11px] font-semibold text-asas-glacier">${item.name}</p>
+                                    <p class="text-slate-600 leading-relaxed pt-1 border-t border-slate-200/70">
+                                        <strong class="text-asas-navy">Objet :</strong> ${item.objet}
+                                    </p>
+                                </div>
+                                <button type="button" onclick="navigateTo('chat', { intervenantId: '${item.id}' })" class="w-full py-2 rounded-xl bg-asas-navy text-white font-bold hover:bg-asas-navy/90 transition cursor-pointer">
+                                    Contacter →
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // 2. CONSULTER L'AVANCEMENT DU PROJET
+        // =====================================================================
+        function renderClientAvancement() {
+            const p = appState.project;
+            return `
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="font-editorial text-3xl font-semibold text-asas-navy">Avancement du Projet (${p.progress}%)</h1>
+                        <p class="text-xs text-slate-500 mt-0.5">Suivi détaillé des phases d’exécution, jalons validés et calendrier de livraison (${p.deadline}).</p>
+                    </div>
+                    <button type="button" onclick="navigateTo('chat', { intervenantId: 'INT-02' })" class="px-4 py-2.5 rounded-xl bg-asas-lemon text-asas-navy text-xs font-bold hover:brightness-95 transition cursor-pointer shrink-0">
+                        Demander photos au Chef de chantier
+                    </button>
+                </div>
+
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 space-y-4 text-xs">
+                    <div>
+                        <div class="flex justify-between font-bold mb-1.5">
+                            <span class="text-slate-600">Progression physique globale — ${p.name}</span>
+                            <span class="text-asas-navy tabular-nums">${p.progress}%</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-asas-navy rounded-full" style="width: ${p.progress}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 pt-2">
+                        ${p.milestones.map(m => {
+                            const badgeCls = m.progress === 100
+                                ? 'bg-emerald-100 text-emerald-900'
+                                : m.status === 'En cours'
+                                ? 'bg-sky-100 text-sky-900'
+                                : 'bg-slate-100 text-slate-700';
+                            return `
+                                <div class="p-4 rounded-xl bg-asas-surface border border-slate-200/80 space-y-2">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                        <div>
+                                            <p class="font-bold text-sm text-asas-navy">${m.title}</p>
+                                            <span class="text-[11px] text-slate-500 tabular-nums">Échéance : ${m.date}</span>
+                                        </div>
+                                        <div class="flex items-center gap-2.5">
+                                            <span class="font-extrabold text-asas-navy tabular-nums">${m.progress}%</span>
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${m.status}</span>
+                                        </div>
+                                    </div>
+                                    <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                                        <div class="h-full ${m.progress === 100 ? 'bg-emerald-600' : 'bg-asas-glacier'} rounded-full" style="width: ${m.progress}%"></div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // 3. CONSULTER LE BUDGET ET LES DÉPENSES
+        // =====================================================================
+        function renderClientBudget() {
+            const b = appState.project.budget;
+            return `
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="font-editorial text-3xl font-semibold text-asas-navy">Budget & Suivi des Dépenses</h1>
+                        <p class="text-xs text-slate-500 mt-0.5">Consultation transparente du budget global du marché, des dépenses engagées par lot et du solde disponible en MAD.</p>
+                    </div>
+                    <button type="button" onclick="navigateTo('chat', { intervenantId: 'INT-06' })" class="px-4 py-2.5 rounded-xl bg-asas-navy text-white text-xs font-bold hover:bg-asas-navy/90 transition cursor-pointer shrink-0">
+                        Contacter le Responsable financier
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-asas-navy text-white p-5 rounded-2xl border border-asas-navy">
+                        <span class="text-[10px] uppercase font-bold text-asas-glacier">Budget Total Marché</span>
+                        <p class="text-2xl font-extrabold text-asas-lemon mt-1.5 tabular-nums">${formatMAD(b.total)}</p>
+                        <span class="text-[11px] text-slate-300 mt-0.5 block">Contrat forfaitaire global</span>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/90">
+                        <span class="text-[10px] uppercase font-bold text-slate-400">Dépenses Engagées</span>
+                        <p class="text-2xl font-extrabold text-asas-navy mt-1.5 tabular-nums">${formatMAD(b.depensesEngagees)}</p>
+                        <span class="text-[11px] text-slate-500 mt-0.5 block">${Math.round((b.depensesEngagees / b.total) * 100)}% du budget consommé</span>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/90">
+                        <span class="text-[10px] uppercase font-bold text-slate-400">Budget Restant Disponible</span>
+                        <p class="text-2xl font-extrabold text-emerald-700 mt-1.5 tabular-nums">${formatMAD(b.resteDisponible)}</p>
+                        <span class="text-[11px] text-slate-500 mt-0.5 block">Solde prévisionnel à engager</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 space-y-4 text-xs">
+                    <h2 class="font-editorial text-2xl font-semibold text-asas-navy">Répartition des Dépenses par Lot</h2>
+                    <div class="space-y-3.5">
+                        ${b.lots.map(lot => `
+                            <div class="p-4 rounded-xl bg-asas-surface border border-slate-200/80 space-y-2">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                    <span class="font-bold text-sm text-asas-navy">${lot.poste}</span>
+                                    <span class="text-slate-600 tabular-nums">
+                                        Dépensé : <strong class="text-asas-navy">${formatMAD(lot.depense)}</strong> / ${formatMAD(lot.prevu)} (<strong>${lot.taux}%</strong>)
+                                    </span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                                    <div class="h-full bg-asas-glacier rounded-full" style="width: ${lot.taux}%"></div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // 4. CONSULTER LES FACTURES ET PAIEMENTS
+        // =====================================================================
+        function renderClientFactures() {
+            const p = appState.project;
+            return `
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="font-editorial text-3xl font-semibold text-asas-navy">Factures & Paiements</h1>
+                        <p class="text-xs text-slate-500 mt-0.5">Historique des situations de travaux facturées, règlements effectués et échéances en cours.</p>
+                    </div>
+                    <button type="button" onclick="navigateTo('chat', { intervenantId: 'INT-06' })" class="px-4 py-2.5 rounded-xl bg-asas-lemon text-asas-navy text-xs font-bold hover:brightness-95 transition cursor-pointer shrink-0">
+                        Question sur une facture / paiement
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs min-w-[720px]">
+                            <thead>
+                                <tr class="border-b border-slate-200 bg-asas-surface text-[11px] uppercase tracking-wider text-slate-500">
+                                    <th class="py-3.5 px-4 font-bold">Référence</th>
+                                    <th class="py-3.5 px-4 font-bold">Objet de la facture</th>
+                                    <th class="py-3.5 px-4 font-bold">Date</th>
+                                    <th class="py-3.5 px-4 font-bold">Montant TTC</th>
+                                    <th class="py-3.5 px-4 font-bold">Mode / Échéance</th>
+                                    <th class="py-3.5 px-4 font-bold">Statut</th>
+                                    <th class="py-3.5 px-4 font-bold text-right">Justificatif</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${p.invoices.map(inv => {
+                                    const stCls = inv.statut === 'Payée'
+                                        ? 'bg-emerald-100 text-emerald-900'
+                                        : 'bg-amber-100 text-amber-950 border border-amber-300';
+                                    return `
+                                        <tr class="hover:bg-asas-surface/60">
+                                            <td class="py-3.5 px-4 font-extrabold text-asas-navy">${inv.ref}</td>
+                                            <td class="py-3.5 px-4 font-semibold">${inv.objet}</td>
+                                            <td class="py-3.5 px-4 tabular-nums text-slate-500">${inv.date}</td>
+                                            <td class="py-3.5 px-4 tabular-nums font-extrabold text-asas-navy">${formatMAD(inv.montantTTC)}</td>
+                                            <td class="py-3.5 px-4 text-slate-600">${inv.mode}</td>
+                                            <td class="py-3.5 px-4">
+                                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${stCls}">${inv.statut}</span>
+                                            </td>
+                                            <td class="py-3.5 px-4 text-right">
+                                                <button type="button" onclick="showToast('Téléchargement de ${inv.ref}.pdf')" class="px-3 py-1.5 rounded-xl bg-asas-navy text-white font-bold cursor-pointer">
+                                                    PDF ↓
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // 5. ACCÉDER AUX DOCUMENTS DU PROJET
+        // =====================================================================
+        function renderClientDocuments() {
+            const p = appState.project;
+            const categories = ['Tous', 'Plans', 'Études BET', 'PV & Rapports', 'Finance', 'Fournitures'];
+            const list = docFilterCategory === 'Tous'
+                ? p.documents
+                : p.documents.filter(d => d.categorie === docFilterCategory);
+
+            return `
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="font-editorial text-3xl font-semibold text-asas-navy">Documents du Projet</h1>
+                        <p class="text-xs text-slate-500 mt-0.5">Consultez et téléchargez l’ensemble des plans, notes de calcul BET, PV de chantier et documents financiers.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 text-xs">
+                        ${categories.map(cat => `
+                            <button type="button" onclick="setDocCategory('${cat}')" class="px-3 py-1.5 rounded-xl font-bold cursor-pointer ${docFilterCategory === cat ? 'bg-asas-navy text-asas-lemon' : 'bg-asas-surface border border-slate-200 text-slate-600 hover:border-asas-navy'}">
+                                ${cat}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    ${list.map(doc => `
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 flex items-center justify-between gap-4">
+                            <div class="min-w-0 space-y-1">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-asas-glacier">${doc.code} • ${doc.categorie}</span>
+                                <h2 class="font-bold text-sm text-asas-navy truncate">${doc.titre}</h2>
+                                <p class="text-slate-500">Déposé par <strong class="text-asas-navy">${doc.auteur}</strong> • ${doc.date} • ${doc.taille}</p>
+                            </div>
+                            <button type="button" onclick="showToast('Ouverture du document : ${doc.titre}')" class="px-4 py-2.5 rounded-xl bg-asas-lemon text-asas-navy font-bold hover:brightness-95 transition cursor-pointer shrink-0">
+                                Ouvrir ↓
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function setDocCategory(cat) {
+            docFilterCategory = cat;
+            renderApp();
+        }
+
+        // =====================================================================
+        // 6. ACCÈS INTERVENANTS (TABLEAU RÉCAPITULATIF & CONTACT DIRECT)
+        // =====================================================================
+        function renderClientIntervenants() {
+            return `
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90">
+                    <h1 class="font-editorial text-3xl font-semibold text-asas-navy">Intervenants du Projet & Périmètre de Contact</h1>
+                    <p class="text-xs text-slate-500 mt-0.5">En tant que client, vous avez un accès direct pour contacter chaque intervenant selon l’objet de votre demande.</p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs min-w-[760px]">
+                            <thead>
+                                <tr class="border-b border-slate-200 bg-asas-surface text-[11px] uppercase tracking-wider text-slate-500">
+                                    <th class="py-3.5 px-4 font-bold">Intervenant</th>
+                                    <th class="py-3.5 px-4 font-bold">Contact Référent</th>
+                                    <th class="py-3.5 px-4 font-bold">Pourquoi le client le contacte ? (Objet)</th>
+                                    <th class="py-3.5 px-4 font-bold text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${appState.intervenants.map(item => {
+                                    const unread = getIntervenantUnreadCount(item.id);
+                                    return `
+                                        <tr class="hover:bg-asas-surface/60">
+                                            <td class="py-4 px-4">
+                                                <div class="flex items-center gap-2.5">
+                                                    <span class="w-8 h-8 rounded-full bg-asas-navy text-asas-lemon flex items-center justify-center text-[11px] font-extrabold shrink-0">${item.initials}</span>
+                                                    <div>
+                                                        <span class="font-extrabold text-asas-navy block">${item.role}</span>
+                                                        <span class="text-[10px] font-bold text-asas-glacier">${item.tag}</span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="py-4 px-4">
+                                                <span class="font-bold text-asas-navy block">${item.name}</span>
+                                                <span class="text-[11px] text-slate-500 tabular-nums">${item.phone}</span>
+                                            </td>
+                                            <td class="py-4 px-4 font-medium text-slate-700">${item.objet}</td>
+                                            <td class="py-4 px-4 text-right">
+                                                <button type="button" onclick="navigateTo('chat', { intervenantId: '${item.id}' })" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-asas-lemon text-asas-navy font-bold hover:brightness-95 transition cursor-pointer">
+                                                    <span>Discuter</span>
+                                                    ${unread > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-asas-navy text-asas-lemon text-[10px] font-extrabold">${unread}</span>` : ''}
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // 7. CHAT & MESSAGERIE DIRECTE AVEC LES INTERVENANTS
+        // =====================================================================
+        function markChatThreadRead(intervenantId) {
+            const list = appState.chats[intervenantId] || [];
+            list.forEach(m => { if (m.sender === 'INTERVENANT') m.read = true; });
+        }
+
+        function renderClientChat() {
+            const activeInt = getIntervenant(appState.activeChatIntervenantId) || appState.intervenants[0];
+            const messages = appState.chats[activeInt.id] || [];
+            const filteredIntervenants = appState.intervenants.filter(i =>
+                i.role.toLowerCase().includes(chatSearchQuery.toLowerCase()) ||
+                i.name.toLowerCase().includes(chatSearchQuery.toLowerCase()) ||
+                i.objet.toLowerCase().includes(chatSearchQuery.toLowerCase())
+            );
+
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[610px]">
+                    <!-- Liste des 8 intervenants à gauche -->
+                    <div class="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col">
+                        <div class="p-4 border-b border-slate-100 space-y-2.5">
+                            <h2 class="font-editorial text-2xl font-semibold text-asas-navy">Intervenants Projet</h2>
+                            <input type="text" value="${chatSearchQuery}" oninput="updateChatSearch(this.value)" placeholder="Rechercher un intervenant ou sujet..." class="w-full px-3.5 py-2 rounded-xl bg-asas-surface border border-slate-200 text-xs" />
+                        </div>
+
+                        <div class="divide-y divide-slate-100 overflow-y-auto flex-1 max-h-[520px]">
+                            ${filteredIntervenants.map(i => {
+                                const thread = appState.chats[i.id] || [];
+                                const lastMsg = thread[thread.length - 1];
+                                const unread = getIntervenantUnreadCount(i.id);
+                                const isSelected = i.id === activeInt.id;
+                                return `
+                                    <button type="button" onclick="selectChatIntervenant('${i.id}')" class="w-full text-left p-4 transition flex items-start gap-3 cursor-pointer ${isSelected ? 'bg-asas-surface border-l-4 border-asas-navy' : 'hover:bg-asas-surface/60'}">
+                                        <div class="relative shrink-0">
+                                            <div class="w-10 h-10 rounded-full bg-asas-navy text-asas-lemon flex items-center justify-center text-xs font-extrabold">
+                                                ${i.initials}
+                                            </div>
+                                            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-white ${i.online ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
+                                        </div>
+                                        <div class="min-w-0 flex-1 text-xs">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="font-extrabold text-asas-navy truncate">${i.role}</span>
+                                                <span class="text-[10px] text-slate-400 shrink-0">${lastMsg ? lastMsg.time : ''}</span>
+                                            </div>
+                                            <p class="text-[11px] text-asas-glacier font-semibold truncate">${i.name}</p>
+                                            <div class="flex items-center justify-between gap-2 mt-1">
+                                                <p class="text-slate-500 truncate">${i.objet}</p>
+                                                ${unread > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-asas-lemon text-asas-navy text-[10px] font-extrabold shrink-0">${unread}</span>` : ''}
+                                            </div>
+                                        </div>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Fil de discussion actif à droite -->
+                    <div class="lg:col-span-8 flex flex-col justify-between bg-asas-surface/40">
+                        <!-- En-tête intervenant + Motif de communication -->
+                        <div class="p-4 sm:p-5 bg-white border-b border-slate-200/80 space-y-2">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-full bg-asas-navy text-asas-lemon flex items-center justify-center text-xs font-extrabold shrink-0">
+                                        ${activeInt.initials}
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-sm text-asas-navy">${activeInt.role} — ${activeInt.name}</h3>
+                                        <p class="text-xs text-slate-500">${activeInt.phone}</p>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1 rounded-full bg-asas-surface border border-slate-200 text-[11px] font-bold text-asas-navy self-start sm:self-auto">
+                                    ${activeInt.tag}
+                                </span>
+                            </div>
+                            <div class="px-3.5 py-2 rounded-xl bg-asas-surface border border-slate-200/80 text-xs text-slate-700">
+                                <strong class="text-asas-navy">Objet autorisé :</strong> ${activeInt.objet}
+                            </div>
+                        </div>
+
+                        <!-- Messages -->
+                        <div id="chat-messages-box" class="p-4 sm:p-6 space-y-3.5 overflow-y-auto max-h-[360px] flex-1 text-xs">
+                            ${messages.map(msg => {
+                                const isClient = msg.sender === 'CLIENT';
+                                return `
+                                    <div class="flex ${isClient ? 'justify-end' : 'justify-start'}">
+                                        <div class="max-w-[82%] sm:max-w-[70%] rounded-2xl px-4 py-3 ${isClient ? 'bg-asas-navy text-white rounded-br-sm' : 'bg-white border border-slate-200 text-asas-navy rounded-bl-sm shadow-xs'}">
+                                            ${msg.subject ? `<span class="block text-[10px] font-bold mb-1 ${isClient ? 'text-asas-lemon' : 'text-asas-glacier'}">Objet : ${msg.subject}</span>` : ''}
+                                            <p class="leading-relaxed">${msg.text}</p>
+                                            <span class="block text-[10px] mt-1.5 ${isClient ? 'text-asas-glacier text-right' : 'text-slate-400'}">${msg.time}</span>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Bouton rapide d'objet + Formulaire d'envoi -->
+                        <div class="p-4 bg-white border-t border-slate-200/80 space-y-2.5">
+                            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                                <button type="button" onclick="sendQuickClientMessage('${activeInt.objet.replace(/'/g, "\\'")}', 'Bonjour, je souhaite faire un point concernant : ${activeInt.objet.replace(/'/g, "\\'")}.')" class="px-3 py-1 rounded-lg bg-asas-surface border border-slate-200 hover:border-asas-navy font-semibold text-asas-navy cursor-pointer">
+                                    « Demander un point sur : ${activeInt.objet} »
+                                </button>
+                            </div>
+
+                            <form onsubmit="submitClientChatMessage(event)" class="flex items-center gap-2.5">
+                                <input type="text" id="chat-input-field" required placeholder="Écrire au ${activeInt.role} (${activeInt.objet})..." class="flex-1 px-4 py-3 rounded-xl bg-asas-surface border border-slate-200 text-xs focus:outline-none focus:border-asas-navy" />
+                                <button type="submit" class="px-5 py-3 rounded-xl bg-asas-lemon text-asas-navy text-xs font-bold hover:brightness-95 transition cursor-pointer shrink-0">
+                                    Envoyer
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateChatSearch(val) {
+            chatSearchQuery = val;
+            renderApp();
+        }
+
+        function selectChatIntervenant(intervenantId) {
+            appState.activeChatIntervenantId = intervenantId;
+            const found = getIntervenant(intervenantId);
+            selectedSubjectPreset = found ? found.objet : '';
+            markChatThreadRead(intervenantId);
+            saveAppState();
+            renderApp();
+            scrollChatToBottom();
+        }
+
+        function sendQuickClientMessage(subject, text) {
+            appendClientChatMessage(appState.activeChatIntervenantId, subject, text);
+        }
+
+        function submitClientChatMessage(e) {
+            e.preventDefault();
+            const inp = document.getElementById('chat-input-field');
+            if (!inp || !inp.value.trim()) return;
+            const activeInt = getIntervenant(appState.activeChatIntervenantId);
+            appendClientChatMessage(
+                appState.activeChatIntervenantId,
+                activeInt ? activeInt.objet : '',
+                inp.value.trim()
+            );
+        }
+
+        function appendClientChatMessage(intervenantId, subject, text) {
+            if (!appState.chats[intervenantId]) appState.chats[intervenantId] = [];
+            const now = new Date();
+            const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+
+            appState.chats[intervenantId].push({
+                id: 'C-' + Date.now(),
+                sender: 'CLIENT',
+                subject,
+                text,
+                time: timeStr,
+                read: true
+            });
+
+            saveAppState();
+            renderApp();
+            scrollChatToBottom();
+
+            // Réponse simulée de l'intervenant concerné
+            const targetInt = getIntervenant(intervenantId);
+            setTimeout(() => {
+                if (!appState.chats[intervenantId]) return;
+                appState.chats[intervenantId].push({
+                    id: 'C-' + (Date.now() + 1),
+                    sender: 'INTERVENANT',
+                    subject: targetInt ? targetInt.objet : subject,
+                    text: `Bien reçu M. Tazi. En tant que ${targetInt ? targetInt.role : 'intervenant'}, je traite votre demande et reviens vers vous rapidement.`,
+                    time: timeStr,
+                    read: appState.activeRoute === 'chat' && appState.activeChatIntervenantId === intervenantId
+                });
+                saveAppState();
+                renderApp();
+                scrollChatToBottom();
+                if (appState.activeRoute !== 'chat') {
+                    showToast(`Réponse reçue : ${targetInt ? targetInt.role : 'Intervenant'}.`);
+                }
+            }, 900);
+        }
+
+        function scrollChatToBottom() {
+            const box = document.getElementById('chat-messages-box');
+            if (box) box.scrollTop = box.scrollHeight;
+        }
+
+        // =====================================================================
+        // MODALE & TOAST
+        // =====================================================================
+        function openModal(title, html) {
+            document.getElementById('app-modal-title').textContent = title;
+            document.getElementById('app-modal-body').innerHTML = html;
+            const m = document.getElementById('app-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeModal() {
+            const m = document.getElementById('app-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('app-toast');
+            document.getElementById('app-toast-text').textContent = msg;
+            t.classList.remove('hidden');
+            t.classList.add('flex');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                t.classList.add('hidden');
+                t.classList.remove('flex');
+            }, 3000);
+        }
+
+        // Initialisation
+        renderApp();
+    </script>
+</body>
+</html>

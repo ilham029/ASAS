@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASAS — Pilotage Projet, Étapes, Délais &amp; Rapports · BTP Maroc</title>
+
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            asas: {
+              navy: "#081341",
+              navySoft: "#112163",
+              glacier: "#5DA2E4",
+              lemon: "#ECE320",
+              surface: "#F8FAFC"
+            }
+          },
+          fontFamily: {
+            editorial: ["Cormorant Garamond", "Georgia", "serif"],
+            sans: ["Plus Jakarta Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background-color: #F8FAFC;
+      color: #081341;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Views */
+    .view { display: none; min-height: 100vh; }
+    .view.active {
+      display: block;
+      animation: viewFadeIn 0.26s ease-out;
+    }
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Architectural Drafting Grid */
+    .drafting-grid {
+      background-size: 48px 48px;
+      background-image:
+        linear-gradient(to right, rgba(93, 162, 228, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(93, 162, 228, 0.09) 1px, transparent 1px);
+    }
+
+    /* Workspace Layout */
+    .workspace-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+    .sidebar {
+      width: 274px;
+      background: #081341;
+      color: #ffffff;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: #F8FAFC;
+    }
+
+    /* Sidebar Navigation */
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #C7D2FE;
+      font-size: 12.5px;
+      font-weight: 500;
+      text-align: left;
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .nav-btn:hover {
+      background: rgba(93, 162, 228, 0.15);
+      color: #ffffff;
+    }
+    .nav-btn.selected {
+      background: #ECE320;
+      color: #081341;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(236, 227, 32, 0.22);
+    }
+
+    /* Cards & KPIs */
+    .panel {
+      background: #ffffff;
+      border: 1px solid #e5eaf1;
+      border-radius: 16px;
+    }
+    .kpi {
+      background: #ffffff;
+      border: 1px solid #e5eaf1;
+      border-radius: 16px;
+      padding: 20px;
+      transition: border-color 0.2s ease;
+    }
+    .kpi:hover { border-color: #cbd5e1; }
+    .kpi-navy {
+      background: #081341;
+      color: #ffffff;
+      border: 1px solid #081341;
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    /* Buttons & Inputs */
+    .btn-primary {
+      background: #081341;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: background 0.18s ease;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #14276d; }
+
+    .btn-lemon {
+      background: #ECE320;
+      color: #081341;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .btn-lemon:hover {
+      background: #e2d814;
+      transform: translateY(-1px);
+    }
+
+    .input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      outline: none;
+      font-size: 13px;
+      background: #ffffff;
+      color: #081341;
+    }
+    .input:focus { border-color: #5DA2E4; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .badge-green { background: #dcfce7; color: #15803d; }
+    .badge-amber { background: #fef3c7; color: #b45309; }
+    .badge-red { background: #fee2e2; color: #b91c1c; }
+    .badge-blue { background: #e0f2fe; color: #0369a1; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #081341;
+      color: #ffffff;
+      border-left: 4px solid #ECE320;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      z-index: 120;
+      display: none;
+      box-shadow: 0 12px 32px rgba(8, 19, 65, 0.25);
+      max-width: 390px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 19, 65, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    @media (max-width: 900px) {
+      .workspace-shell { flex-direction: column; }
+      .sidebar { width: 100%; min-height: auto; }
+      .sidebar-menu {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+    }
+    @media (max-width: 520px) {
+      .sidebar-menu { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body class="bg-asas-surface text-asas-navy">
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 1: LANDING PAGE — ASAS BTP MAROC                                   -->
+  <!-- ======================================================================= -->
+  <section id="landing" class="view active">
+    <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-5 sm:px-6 h-20 flex items-center justify-between">
+        <button type="button" onclick="go('landing')" class="flex items-center gap-3 cursor-pointer">
+          <span class="w-9 h-9 rounded-xl bg-asas-navy flex items-center justify-center">
+            <i data-lucide="box" class="text-asas-lemon w-5 h-5"></i>
+          </span>
+          <div class="text-left">
+            <span class="font-editorial text-3xl font-bold tracking-widest block leading-none">ASAS</span>
+            <span class="text-[9px] font-bold tracking-widest text-asas-glacier uppercase">BTP MAROC · PILOTAGE PROJET</span>
+          </div>
+        </button>
+
+        <nav class="hidden md:flex gap-9 text-xs font-bold uppercase tracking-widest text-slate-500">
+          <a href="#ecosysteme" class="hover:text-asas-navy transition">Écosystème</a>
+          <a href="#pilotage-modules" class="hover:text-asas-navy transition">Pilotage &amp; Étapes</a>
+          <a href="#docs-suivi" class="hover:text-asas-navy transition">Plans &amp; Rapports</a>
+        </nav>
+
+        <button type="button" onclick="go('login')" class="bg-asas-lemon hover:bg-[#e2d814] text-asas-navy px-6 py-3 rounded-full text-xs font-extrabold tracking-wider transition cursor-pointer">
+          ESPACE PROJET ↗
+        </button>
+      </div>
+    </header>
+
+    <section id="ecosysteme" class="bg-white border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-5 sm:px-6 py-16 lg:py-24 grid lg:grid-cols-2 gap-14 items-center">
+        <div>
+          <span class="inline-flex items-center gap-2 text-xs font-bold tracking-widest bg-slate-50 border border-slate-200 px-4 py-2 rounded-full">
+            <span class="w-2 h-2 bg-asas-lemon rounded-full"></span>
+            ASAS BTP MAROC · CONDUITE DE TRAVAUX &amp; PLANNING
+          </span>
+
+          <h1 class="font-editorial text-5xl sm:text-6xl md:text-7xl leading-tight mt-7">
+            De la planification
+            <span class="block italic text-asas-glacier">à la réception des travaux.</span>
+          </h1>
+
+          <p class="text-slate-500 text-sm sm:text-base leading-8 mt-6 max-w-xl">
+            Gérez les tâches et les étapes, définissez les délais, déposez les plans et rapports et mettez à jour l'avancement des travaux en temps réel.
+          </p>
+
+          <div class="flex flex-wrap gap-4 mt-8">
+            <button type="button" onclick="go('login')" class="btn-primary px-8 py-4 text-xs uppercase tracking-wider">
+              Accéder à l'Espace Chef de Projet →
+            </button>
+            <a href="#pilotage-modules" class="border border-slate-300 hover:bg-slate-50 px-7 py-4 rounded-xl text-xs font-bold transition">
+              Découvrir les fonctionnalités
+            </a>
+          </div>
+        </div>
+
+        <div class="bg-asas-navy text-white rounded-3xl p-7 sm:p-8 drafting-grid shadow-2xl border border-white/10">
+          <div class="flex flex-wrap justify-between items-center gap-3 border-b border-white/10 pb-6">
+            <div>
+              <p class="text-xs text-asas-glacier tracking-widest font-bold">ASAS EXECUTION COMMAND</p>
+              <h2 class="font-editorial text-3xl mt-2">Résidence Les Jardins d'Anfa</h2>
+            </div>
+            <span class="bg-asas-lemon text-asas-navy rounded-full px-3.5 py-1.5 text-xs font-extrabold">Suivi Actif</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 my-7">
+            <div class="bg-white/5 border border-white/10 p-4 rounded-xl">
+              <p class="text-xs text-slate-400">Étapes &amp; Tâches</p>
+              <p class="text-lg sm:text-xl font-bold mt-2">6</p>
+              <p class="text-xs text-asas-glacier font-semibold">Phases actives</p>
+            </div>
+            <div class="bg-white/5 border border-white/10 p-4 rounded-xl">
+              <p class="text-xs text-slate-400">Avancement</p>
+              <p class="text-lg sm:text-xl font-bold mt-2 text-asas-lemon">72%</p>
+              <p class="text-xs text-emerald-400">Mis à jour</p>
+            </div>
+            <div class="bg-white/5 border border-white/10 p-4 rounded-xl">
+              <p class="text-xs text-slate-400">Plans &amp; Rapports</p>
+              <p class="text-lg sm:text-xl font-bold mt-2 text-asas-glacier">4</p>
+              <p class="text-xs text-slate-300">Déposés</p>
+            </div>
+          </div>
+
+          <div id="docs-suivi" class="bg-asas-glacier/15 border border-asas-glacier/30 p-5 rounded-xl">
+            <p class="text-asas-lemon text-xs font-bold mb-2 flex items-center gap-2">
+              <i data-lucide="calendar-check" class="w-4 h-4"></i>
+              PILOTAGE PLANNING &amp; DÉLAIS
+            </p>
+            <p class="text-sm text-slate-200 leading-6">
+              Ajustez les dates d'échéance, mettez à jour le pourcentage d'avancement des travaux et déposez plans techniques et rapports de chantier.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pilotage-modules" class="max-w-7xl mx-auto px-5 sm:px-6 py-20">
+      <p class="text-xs font-bold text-asas-glacier tracking-widest">MODULE 03 &amp; 05 · CONDUITE DE PROJET &amp; DOCUMENTATION</p>
+      <h2 class="font-editorial text-4xl sm:text-5xl mt-2 mb-12">Quatre piliers pour piloter vos chantiers.</h2>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="panel p-6">
+          <span class="text-xs text-asas-glacier font-bold">01 · TÂCHES &amp; ÉTAPES</span>
+          <h3 class="font-editorial text-2xl font-bold mt-2">Gérer les étapes</h3>
+          <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+            Ajoutez, organisez et suivez les tâches et étapes clés du projet.
+          </p>
+        </div>
+
+        <div class="panel p-6">
+          <span class="text-xs text-asas-glacier font-bold">02 · DÉLAIS</span>
+          <h3 class="font-editorial text-2xl font-bold mt-2">Définir les délais</h3>
+          <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+            Fixez et mettez à jour les dates limites de chaque étape et tâche.
+          </p>
+        </div>
+
+        <div class="panel p-6">
+          <span class="text-xs text-asas-glacier font-bold">03 · PLANS &amp; RAPPORTS</span>
+          <h3 class="font-editorial text-2xl font-bold mt-2">Déposer les fichiers</h3>
+          <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+            Versez les plans d'exécution, PV et rapports de chantier dans le dossier projet.
+          </p>
+        </div>
+
+        <div class="bg-asas-navy text-white p-6 rounded-2xl drafting-grid border-2 border-asas-lemon">
+          <span class="text-xs text-asas-lemon font-bold">04 · AVANCEMENT</span>
+          <h3 class="font-editorial text-2xl font-bold mt-2">Mettre à jour</h3>
+          <p class="text-xs text-slate-200 mt-2 leading-relaxed">
+            Actualisez le pourcentage d'avancement des travaux étape par étape.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="bg-asas-navy text-white py-10 px-6 text-center">
+      <p class="font-editorial text-3xl font-bold tracking-widest">ASAS</p>
+      <p class="text-xs text-slate-400 mt-3">© 2026 ASAS — From Opportunity to Completion. · Espace Pilotage Projet BTP Maroc</p>
+    </footer>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 2: LOGIN SCREEN                                                    -->
+  <!-- ======================================================================= -->
+  <section id="login" class="view bg-white">
+    <div class="min-h-screen grid lg:grid-cols-2">
+      <div class="p-8 md:p-16 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="go('landing')" class="flex items-center gap-2.5 cursor-pointer">
+            <span class="w-8 h-8 rounded-lg bg-asas-navy flex items-center justify-center">
+              <i data-lucide="box" class="text-asas-lemon w-4 h-4"></i>
+            </span>
+            <span class="font-editorial text-3xl font-bold tracking-widest">ASAS</span>
+          </button>
+          <button type="button" onclick="go('landing')" class="text-xs font-bold text-slate-400 hover:text-asas-navy cursor-pointer">
+            ← Retour
+          </button>
+        </div>
+
+        <div class="max-w-md mx-auto w-full py-10">
+          <p class="text-xs text-asas-glacier font-bold tracking-widest">CONDUITE DE TRAVAUX &amp; PLANNING</p>
+          <h1 class="font-editorial text-4xl sm:text-5xl mt-3">Espace Pilotage Projet</h1>
+          <p class="text-sm text-slate-500 mt-3">
+            Connectez-vous pour gérer les tâches et étapes, définir les délais, déposer plans et rapports, et mettre à jour l'avancement des travaux.
+          </p>
+
+          <div class="mt-6 p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-asas-navy text-asas-lemon flex items-center justify-center shrink-0">
+              <i data-lucide="hard-hat" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold text-asas-navy">Salma Bennani</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-asas-lemon text-asas-navy">Chef de Projet</span>
+              </div>
+              <p class="text-xs text-slate-500 truncate mt-0.5">Direction des Opérations &amp; Chantiers · BTP Maroc</p>
+            </div>
+          </div>
+
+          <form class="mt-6 space-y-4" onsubmit="loginProject(event)">
+            <div>
+              <label class="text-xs font-semibold block mb-2">Adresse e-mail professionnelle</label>
+              <input id="proj-email" class="input" type="email" value="projet@asas-btp.ma" required />
+            </div>
+            <div>
+              <label class="text-xs font-semibold block mb-2">Mot de passe</label>
+              <input id="proj-password" class="input" type="password" value="••••••••••••" required />
+            </div>
+            <button type="submit" class="w-full bg-asas-lemon hover:bg-[#e2d814] text-asas-navy rounded-xl py-4 text-sm font-extrabold transition cursor-pointer">
+              Ouvrir l'Espace Pilotage Projet →
+            </button>
+          </form>
+        </div>
+
+        <p class="text-xs text-slate-400">ASAS Project Execution · Étapes, Délais, Plans &amp; Rapports</p>
+      </div>
+
+      <div class="hidden lg:flex bg-asas-navy text-white p-16 flex-col justify-center drafting-grid">
+        <p class="text-xs tracking-widest text-asas-glacier font-bold">ASAS BTP MAROC · SUIVI DE CHANTIER</p>
+        <h2 class="font-editorial text-6xl mt-6 leading-tight">
+          Étapes maîtrisées.<br /><span class="italic text-asas-glacier">Délais tenus.</span>
+        </h2>
+        <p class="text-slate-300 mt-6 leading-8 max-w-md">
+          Centralisez les tâches et étapes du chantier, fixez les délais d'exécution, déposez vos plans et rapports et actualisez l'avancement en continu.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 3: WORKSPACE — PILOTAGE PROJET                                     -->
+  <!-- ======================================================================= -->
+  <section id="workspace" class="view">
+    <div class="workspace-shell">
+      <!-- LEFT SIDEBAR (#081341) -->
+      <aside class="sidebar">
+        <div class="px-5 pt-5 pb-4 border-b border-white/10 flex items-center gap-3">
+          <button type="button" onclick="go('landing')" class="w-10 h-10 rounded-xl bg-asas-lemon text-asas-navy font-editorial text-2xl font-bold flex items-center justify-center shrink-0 cursor-pointer">
+            A
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-editorial text-2xl font-bold tracking-wider text-white leading-none">ASAS</span>
+              <span class="text-[9px] font-extrabold tracking-wider uppercase px-1.5 py-0.5 rounded bg-asas-glacier/20 text-asas-glacier">
+                BTP MAROC
+              </span>
+            </div>
+            <p class="text-[10px] text-slate-400 truncate mt-1">Pilotage Chantier &amp; Planning</p>
+          </div>
+        </div>
+
+        <div class="mx-4 mt-4 p-3.5 rounded-xl bg-white/5 border border-white/10">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[9px] font-extrabold tracking-widest uppercase text-slate-400">PROFIL ACTIF</span>
+            <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-asas-lemon text-asas-navy">
+              Chef de Projet
+            </span>
+          </div>
+          <p id="sidebar-proj-name" class="text-sm font-bold text-white mt-2">Salma Bennani</p>
+          <p class="text-[11px] text-asas-glacier truncate">Direction des Opérations &amp; Chantiers</p>
+          <p id="sidebar-proj-email" class="text-[10px] text-slate-400 truncate mt-0.5">projet@asas-btp.ma</p>
+        </div>
+
+        <div id="sidebar-nav" class="px-4 py-5 space-y-5 flex-1 overflow-y-auto"></div>
+
+        <div class="px-5 py-4 border-t border-white/10 text-[10px] text-slate-400">
+          <p class="font-semibold text-slate-300">ASAS — From Opportunity to Completion</p>
+          <p class="mt-0.5">Suivi Étapes · Délais · Plans &amp; Rapports</p>
+        </div>
+      </aside>
+
+      <!-- MAIN WORKSPACE COLUMN -->
+      <div class="main-area">
+        <header class="sticky top-0 z-20 bg-white border-b border-slate-200 px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+          <div class="relative flex-1 max-w-xl">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="global-search"
+              type="text"
+              oninput="handleGlobalSearch(this.value)"
+              placeholder="Rechercher une étape, une tâche, un plan, un rapport..."
+              class="w-full pl-10 pr-9 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-asas-navy placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-asas-glacier"
+            />
+            <button
+              type="button"
+              id="clear-search-btn"
+              onclick="clearSearch()"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-asas-navy cursor-pointer"
+              aria-label="Effacer la recherche"
+            >
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="relative">
+              <button
+                type="button"
+                onclick="toggleNotifPopover()"
+                class="relative w-10 h-10 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-asas-navy cursor-pointer"
+                aria-label="Notifications"
+              >
+                <i data-lucide="bell" class="w-4 h-4"></i>
+                <span id="notif-count" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-asas-navy text-asas-lemon text-[10px] font-extrabold flex items-center justify-center">
+                  2
+                </span>
+              </button>
+
+              <div id="notif-popover" class="hidden absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-2xl shadow-xl p-4 z-40">
+                <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                  <span class="text-xs font-extrabold text-asas-navy">Alertes Chantier &amp; Délais</span>
+                  <button type="button" onclick="markNotifsRead()" class="text-[11px] font-bold text-asas-glacier hover:underline cursor-pointer">
+                    Tout marquer lu
+                  </button>
+                </div>
+                <div class="mt-2.5 space-y-2.5 text-xs">
+                  <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-100">
+                    <p class="font-bold text-amber-900">Échéance Étape Proche</p>
+                    <p class="text-amber-700 text-[11px] mt-0.5">Vérifiez les délais des tâches en cours.</p>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-100">
+                    <p class="font-bold text-sky-900">Mise à Jour Avancement</p>
+                    <p class="text-sky-700 text-[11px] mt-0.5">Actualisez les pourcentages d'avancement des travaux.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="logout()"
+              class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-asas-navy flex items-center gap-2 cursor-pointer"
+            >
+              <i data-lucide="log-out" class="w-4 h-4 text-slate-600"></i>
+              <span>Déconnexion</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- GLOBAL SEARCH RESULTS PANEL -->
+        <div id="search-results-drawer" class="hidden mx-4 sm:mx-8 mt-5 panel p-5 border-2 border-asas-glacier/50">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <p class="text-[10px] font-extrabold uppercase tracking-widest text-asas-glacier">RECHERCHE GLOBALE PROJET</p>
+              <h3 id="search-results-heading" class="text-sm font-bold text-asas-navy">Résultats</h3>
+            </div>
+            <button type="button" onclick="clearSearch()" class="text-xs font-bold text-slate-500 hover:text-asas-navy cursor-pointer">
+              Fermer ×
+            </button>
+          </div>
+          <div id="search-results-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+        </div>
+
+        <!-- DYNAMIC WORKSPACE CONTENT -->
+        <main id="workspace-content" class="p-4 sm:p-8 flex-1"></main>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL FOR ADDING / EDITING STEP, DEADLINE, PROGRESS OR FILE             -->
+  <!-- ======================================================================= -->
+  <div id="project-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event)">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <p id="modal-kicker" class="text-[10px] font-extrabold uppercase tracking-widest text-asas-glacier">PILOTAGE CHANTIER</p>
+          <h3 id="modal-title" class="font-editorial text-2xl font-bold text-asas-navy mt-0.5">Action</h3>
+        </div>
+        <button type="button" onclick="closeProjectModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="mt-4"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // PROJECT STATE & DATA
+    // =========================================================================
+    const projState = {
+      tab: "overview",
+      docFilter: "Tous",
+      user: {
+        name: "Salma Bennani",
+        email: "projet@asas-btp.ma"
+      },
+      projectInfo: {
+        code: "PRJ-ASAS-2026-01",
+        name: "Résidence Les Jardins d'Anfa — R+7",
+        city: "Casablanca",
+        targetDeliveryDate: "2027-04-30"
+      },
+      // 1 & 2 & 4. Tâches et étapes + Délais + Avancement des travaux
+      steps: [
+        {
+          id: "STP-01",
+          stepName: "Étape 1 — Terrassement & Fondations",
+          task: "Excavation, radier général et voiles périphériques",
+          dueDate: "2026-02-28",
+          progress: 100,
+          status: "Terminé",
+          statusClass: "badge-green"
+        },
+        {
+          id: "STP-02",
+          stepName: "Étape 2 — Gros Œuvre & Structure R+7",
+          task: "Poteaux, poutres, dalles et escaliers jusqu'au R+7",
+          dueDate: "2026-09-15",
+          progress: 100,
+          status: "Terminé",
+          statusClass: "badge-green"
+        },
+        {
+          id: "STP-03",
+          stepName: "Étape 3 — Maçonnerie & Étanchéité",
+          task: "Cloisons intérieures, enduits et étanchéité toiture-terrasse",
+          dueDate: "2026-12-20",
+          progress: 85,
+          status: "En cours",
+          statusClass: "badge-blue"
+        },
+        {
+          id: "STP-04",
+          stepName: "Étape 4 — Façades & Lots Techniques",
+          task: "Pose menuiserie aluminium, plomberie et câblage électrique",
+          dueDate: "2027-02-15",
+          progress: 55,
+          status: "En cours",
+          statusClass: "badge-amber"
+        },
+        {
+          id: "STP-05",
+          stepName: "Étape 5 — Finitions & Réception",
+          task: "Revêtements sols/murs, peinture, essais et PV final",
+          dueDate: "2027-04-30",
+          progress: 20,
+          status: "À faire",
+          statusClass: "badge-amber"
+        }
+      ],
+      // 3. Plans et rapports déposés
+      files: [
+        { id: "DOC-101", title: "Plan Structure & Ferraillage R+7 (V3)", type: "Plan", fileName: "Plan_Structure_R7_V3.pdf", date: "05/12/2026", author: "Salma Bennani" },
+        { id: "DOC-102", title: "Plan Architectural Façades & Coupes", type: "Plan", fileName: "Facades_Coupes_Archi.dwg.pdf", date: "08/12/2026", author: "Salma Bennani" },
+        { id: "DOC-103", title: "Rapport Hebdomadaire Chantier S49", type: "Rapport", fileName: "Rapport_Chantier_S49.pdf", date: "10/12/2026", author: "Salma Bennani" },
+        { id: "DOC-104", title: "PV Réunion de Chantier & Délais", type: "Rapport", fileName: "PV_Reunion_Delais_Dec2026.pdf", date: "11/12/2026", author: "Salma Bennani" }
+      ]
+    };
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function getGlobalProgress() {
+      if (!projState.steps.length) return 0;
+      const sum = projState.steps.reduce((acc, s) => acc + Number(s.progress || 0), 0);
+      return Math.round(sum / projState.steps.length);
+    }
+
+    function getStepStatusByProgress(pct, currentStatus) {
+      if (Number(pct) >= 100) return { label: "Terminé", cls: "badge-green" };
+      if (Number(pct) > 0) return { label: "En cours", cls: "badge-blue" };
+      return { label: currentStatus === "À faire" ? "À faire" : "En cours", cls: "badge-amber" };
+    }
+
+    // =========================================================================
+    // NAVIGATION & AUTH
+    // =========================================================================
+    function go(viewId) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      const el = document.getElementById(viewId);
+      if (el) el.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (viewId === "workspace") {
+        renderSidebar();
+        renderWorkspace();
+      }
+      lucide.createIcons();
+    }
+
+    function loginProject(e) {
+      e.preventDefault();
+      const emailVal = document.getElementById("proj-email").value.trim();
+      if (emailVal) projState.user.email = emailVal;
+      document.getElementById("sidebar-proj-email").textContent = projState.user.email;
+      go("workspace");
+      showToast("Bienvenue dans l'Espace Pilotage Projet ASAS.");
+    }
+
+    function logout() {
+      go("landing");
+      showToast("Session Pilotage Projet fermée.");
+    }
+
+    function selectTab(tabId) {
+      projState.tab = tabId;
+      renderSidebar();
+      renderWorkspace();
+    }
+
+    function renderSidebar() {
+      const groups = [
+        {
+          title: "PLANNING & EXÉCUTION",
+          items: [
+            { id: "overview", label: "Vue d'ensemble", icon: "layout-dashboard" },
+            { id: "steps", label: "Tâches & étapes", icon: "list-checks" },
+            { id: "deadlines", label: "Définir les délais", icon: "calendar-clock" },
+            { id: "progress", label: "Avancement travaux", icon: "trending-up" }
+          ]
+        },
+        {
+          title: "DOCUMENTATION",
+          items: [
+            { id: "files", label: "Plans & rapports", icon: "file-up" }
+          ]
+        }
+      ];
+
+      const nav = document.getElementById("sidebar-nav");
+      nav.innerHTML = groups.map(grp => `
+        <div>
+          <p class="text-[10px] font-extrabold tracking-widest uppercase text-slate-400 px-2 mb-2">${grp.title}</p>
+          <div class="sidebar-menu space-y-1">
+            ${grp.items.map(it => `
+              <button
+                type="button"
+                onclick="selectTab('${it.id}')"
+                class="nav-btn ${projState.tab === it.id ? "selected" : ""}"
+              >
+                <i data-lucide="${it.icon}" class="w-4 h-4 shrink-0"></i>
+                <span class="truncate">${it.label}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // WORKSPACE VIEWS RENDERING
+    // =========================================================================
+    function renderWorkspace() {
+      const body = document.getElementById("workspace-content");
+      const globalPct = getGlobalProgress();
+      const completedCount = projState.steps.filter(s => Number(s.progress) === 100).length;
+
+      if (projState.tab === "overview") {
+        body.innerHTML = `
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div>
+              <p class="text-xs font-bold text-asas-glacier uppercase tracking-widest">${projState.projectInfo.code} · ${projState.projectInfo.city}</p>
+              <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-asas-navy mt-1">${projState.projectInfo.name}</h1>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" onclick="openStepModal()" class="btn-primary flex items-center gap-1.5">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>Ajouter étape / tâche</span>
+              </button>
+              <button type="button" onclick="openFileModal()" class="btn-lemon flex items-center gap-1.5">
+                <i data-lucide="file-plus" class="w-4 h-4"></i>
+                <span>Déposer plan / rapport</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+            <div class="kpi cursor-pointer" onclick="selectTab('steps')">
+              <span class="text-[11px] font-bold text-slate-400 uppercase">Tâches &amp; Étapes</span>
+              <p class="text-2xl font-extrabold text-asas-navy mt-2 tabular-nums">${completedCount} / ${projState.steps.length}</p>
+              <p class="text-[11px] text-asas-glacier font-bold mt-2">Gérer les tâches et étapes →</p>
+            </div>
+
+            <div class="kpi cursor-pointer" onclick="selectTab('deadlines')">
+              <span class="text-[11px] font-bold text-slate-400 uppercase">Livraison Cible</span>
+              <p class="text-2xl font-extrabold text-asas-navy mt-2 tabular-nums">${projState.projectInfo.targetDeliveryDate}</p>
+              <p class="text-[11px] text-slate-500 mt-2">Définir les délais →</p>
+            </div>
+
+            <div class="kpi-navy cursor-pointer" onclick="selectTab('progress')">
+              <span class="text-[11px] font-bold text-asas-glacier uppercase">Avancement Travaux</span>
+              <p class="text-2xl font-extrabold text-asas-lemon mt-2 tabular-nums">${globalPct}%</p>
+              <p class="text-[11px] text-slate-300 mt-2">Mettre à jour l'avancement →</p>
+            </div>
+
+            <div class="kpi cursor-pointer" onclick="selectTab('files')">
+              <span class="text-[11px] font-bold text-slate-400 uppercase">Plans &amp; Rapports</span>
+              <p class="text-2xl font-extrabold text-asas-navy mt-2 tabular-nums">${projState.files.length}</p>
+              <p class="text-[11px] text-slate-500 mt-2">Fichiers déposés →</p>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-6">
+            <div class="panel p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-editorial text-2xl font-bold">Étapes, délais &amp; avancement</h2>
+                <button type="button" onclick="selectTab('progress')" class="text-xs font-bold text-asas-glacier hover:underline cursor-pointer">Mettre à jour</button>
+              </div>
+              <div class="space-y-3">
+                ${projState.steps.map(s => `
+                  <div class="p-3.5 rounded-xl border border-slate-100 bg-slate-50/60">
+                    <div class="flex justify-between items-center gap-2 text-xs mb-1">
+                      <span class="font-bold text-asas-navy">${s.stepName}</span>
+                      <span class="badge ${s.statusClass}">${s.progress}% · ${s.status}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mb-2">${s.task} · Délai : <strong>${s.dueDate}</strong></p>
+                    <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                      <div class="h-full bg-asas-navy rounded-full" style="width: ${s.progress}%"></div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="panel p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-editorial text-2xl font-bold">Plans &amp; rapports récents</h2>
+                <button type="button" onclick="selectTab('files')" class="text-xs font-bold text-asas-glacier hover:underline cursor-pointer">Tout voir</button>
+              </div>
+              <div class="space-y-3">
+                ${projState.files.map(f => `
+                  <div class="p-3.5 rounded-xl border border-slate-100 bg-slate-50/60 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-asas-navy truncate">${f.title}</p>
+                      <p class="text-[11px] text-slate-500">${f.type} · ${f.fileName} · ${f.date}</p>
+                    </div>
+                    <button type="button" onclick="showToast('Téléchargement : ${f.fileName}')" class="btn-primary py-1.5 px-3 text-[11px] shrink-0">
+                      PDF ↓
+                    </button>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (projState.tab === "steps") {
+        // 1. GÉRER LES TÂCHES ET LES ÉTAPES
+        body.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <p class="text-xs font-bold text-asas-glacier uppercase tracking-widest">ORGANISATION DU CHANTIER</p>
+              <h1 class="font-editorial text-3xl sm:text-4xl font-bold mt-1">Gérer les tâches et les étapes</h1>
+            </div>
+            <button type="button" onclick="openStepModal()" class="btn-lemon flex items-center gap-2 self-start sm:self-auto">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Nouvelle étape / tâche</span>
+            </button>
+          </div>
+
+          <div class="panel p-6 space-y-3">
+            ${projState.steps.map(s => `
+              <div class="p-4 rounded-xl border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-extrabold text-asas-navy">${s.stepName}</span>
+                    <span class="badge ${s.statusClass}">${s.status}</span>
+                  </div>
+                  <p class="text-xs text-slate-600">${s.task}</p>
+                  <p class="text-[11px] text-slate-400 tabular-nums">Délai : <strong>${s.dueDate}</strong> · Avancement : <strong>${s.progress}%</strong></p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <select onchange="changeStepStatus('${s.id}', this.value)" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-asas-navy bg-white cursor-pointer">
+                    <option value="À faire" ${s.status === "À faire" ? "selected" : ""}>À faire</option>
+                    <option value="En cours" ${s.status === "En cours" ? "selected" : ""}>En cours</option>
+                    <option value="Terminé" ${s.status === "Terminé" ? "selected" : ""}>Terminé</option>
+                  </select>
+                  <button type="button" onclick="deleteStep('${s.id}')" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-bold cursor-pointer">
+                    Supprimer
+                  </button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else if (projState.tab === "deadlines") {
+        // 2. DÉFINIR LES DÉLAIS
+        body.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <p class="text-xs font-bold text-asas-glacier uppercase tracking-widest">PLANNING &amp; ÉCHÉANCES</p>
+              <h1 class="font-editorial text-3xl sm:text-4xl font-bold mt-1">Définir les délais</h1>
+            </div>
+            <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs">
+              <label for="global-delivery-date" class="font-bold text-slate-600">Livraison globale :</label>
+              <input
+                id="global-delivery-date"
+                type="date"
+                value="${projState.projectInfo.targetDeliveryDate}"
+                onchange="updateGlobalDeliveryDate(this.value)"
+                class="px-2 py-1 border border-slate-200 rounded-lg font-bold text-asas-navy tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div class="panel p-6 space-y-3">
+            ${projState.steps.map(s => `
+              <div class="p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <p class="text-sm font-bold text-asas-navy">${s.stepName}</p>
+                  <p class="text-xs text-slate-500">${s.task}</p>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <span class="text-xs font-semibold text-slate-500">Délai :</span>
+                  <input
+                    type="date"
+                    value="${s.dueDate}"
+                    onchange="updateStepDeadline('${s.id}', this.value)"
+                    class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-asas-navy tabular-nums"
+                  />
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else if (projState.tab === "files") {
+        // 3. DÉPOSER LES PLANS ET RAPPORTS
+        const types = ["Tous", "Plan", "Rapport"];
+        const filtered = projState.docFilter === "Tous"
+          ? projState.files
+          : projState.files.filter(f => f.type === projState.docFilter);
+
+        body.innerHTML = `
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+            <div>
+              <p class="text-xs font-bold text-asas-glacier uppercase tracking-widest">DOCUMENTATION TECHNIQUE</p>
+              <h1 class="font-editorial text-3xl sm:text-4xl font-bold mt-1">Déposer les plans et rapports</h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${types.map(t => `
+                <button
+                  type="button"
+                  onclick="setDocFilter('${t}')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${projState.docFilter === t ? "bg-asas-navy text-asas-lemon" : "bg-white border border-slate-200 text-slate-600"}"
+                >
+                  ${t}
+                </button>
+              `).join("")}
+              <button type="button" onclick="openFileModal()" class="btn-lemon flex items-center gap-1.5 ml-1">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                <span>Déposer un fichier</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4 text-xs">
+            ${filtered.map(f => `
+              <div class="panel p-5 flex items-center justify-between gap-4">
+                <div class="min-w-0 space-y-1">
+                  <span class="badge ${f.type === "Plan" ? "badge-blue" : "badge-green"}">${f.type}</span>
+                  <h2 class="font-bold text-sm text-asas-navy truncate mt-1">${f.title}</h2>
+                  <p class="text-slate-500">${f.fileName} · Déposé le ${f.date}</p>
+                </div>
+                <button type="button" onclick="showToast('Téléchargement de ${f.fileName}')" class="btn-primary shrink-0">
+                  Télécharger ↓
+                </button>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else if (projState.tab === "progress") {
+        // 4. METTRE À JOUR L'AVANCEMENT DES TRAVAUX
+        body.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <p class="text-xs font-bold text-asas-glacier uppercase tracking-widest">SUIVI SUR SITE</p>
+              <h1 class="font-editorial text-3xl sm:text-4xl font-bold mt-1">Mettre à jour l'avancement des travaux</h1>
+            </div>
+            <div class="kpi-navy py-3 px-5 text-right">
+              <span class="text-[10px] uppercase font-bold text-asas-glacier block">Avancement Global</span>
+              <span class="text-2xl font-extrabold text-asas-lemon tabular-nums">${globalPct}%</span>
+            </div>
+          </div>
+
+          <div class="panel p-6 space-y-4">
+            ${projState.steps.map(s => `
+              <div class="p-4 rounded-xl border border-slate-200 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div>
+                    <p class="font-bold text-sm text-asas-navy">${s.stepName}</p>
+                    <p class="text-slate-500">${s.task}</p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="badge ${s.statusClass}">${s.status}</span>
+                    <span class="text-sm font-extrabold text-asas-navy tabular-nums">${s.progress}%</span>
+                  </div>
+                </div>
+
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-asas-navy rounded-full transition-all" style="width: ${s.progress}%"></div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="5"
+                    value="${s.progress}"
+                    onchange="updateStepProgress('${s.id}', this.value)"
+                    class="flex-1 accent-[#081341] cursor-pointer"
+                  />
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    value="${s.progress}"
+                    onchange="updateStepProgress('${s.id}', this.value)"
+                    class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-asas-navy text-center tabular-nums"
+                  />
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // ACTIONS & MODALS
+    // =========================================================================
+    function openStepModal() {
+      document.getElementById("modal-kicker").textContent = "TÂCHES & ÉTAPES";
+      document.getElementById("modal-title").textContent = "Ajouter une étape / tâche";
+      document.getElementById("modal-body").innerHTML = `
+        <form onsubmit="saveNewStep(event)" class="space-y-4">
+          <div>
+            <label class="text-xs font-bold block mb-1.5">Nom de l'étape</label>
+            <input id="stp-name" type="text" class="input" placeholder="Ex: Étape 6 — Électricité & Sécurité incendie" required />
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1.5">Description de la tâche</label>
+            <input id="stp-task" type="text" class="input" placeholder="Ex: Pose tableaux, éclairage et tests" required />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-bold block mb-1.5">Délai prévu</label>
+              <input id="stp-date" type="date" class="input tabular-nums" value="2027-03-20" required />
+            </div>
+            <div>
+              <label class="text-xs font-bold block mb-1.5">Avancement initial (%)</label>
+              <input id="stp-pct" type="number" min="0" max="100" class="input tabular-nums" value="0" required />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeProjectModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer">Annuler</button>
+            <button type="submit" class="btn-lemon">Enregistrer</button>
+          </div>
+        </form>
+      `;
+      document.getElementById("project-modal").classList.add("open");
+    }
+
+    function saveNewStep(e) {
+      e.preventDefault();
+      const stepName = document.getElementById("stp-name").value.trim();
+      const task = document.getElementById("stp-task").value.trim();
+      const dueDate = document.getElementById("stp-date").value;
+      const progress = Math.max(0, Math.min(100, Number(document.getElementById("stp-pct").value || 0)));
+      const st = getStepStatusByProgress(progress, "À faire");
+
+      projState.steps.push({
+        id: "STP-" + Math.floor(10 + Math.random() * 89),
+        stepName,
+        task,
+        dueDate,
+        progress,
+        status: st.label,
+        statusClass: st.cls
+      });
+
+      closeProjectModal();
+      renderWorkspace();
+      showToast("Étape / tâche ajoutée avec succès.");
+    }
+
+    function changeStepStatus(id, newStatus) {
+      const s = projState.steps.find(item => item.id === id);
+      if (!s) return;
+      s.status = newStatus;
+      if (newStatus === "Terminé") s.progress = 100;
+      s.statusClass = newStatus === "Terminé" ? "badge-green" : newStatus === "En cours" ? "badge-blue" : "badge-amber";
+      renderWorkspace();
+      showToast(`Statut mis à jour : ${newStatus}.`);
+    }
+
+    function deleteStep(id) {
+      projState.steps = projState.steps.filter(item => item.id !== id);
+      renderWorkspace();
+      showToast("Étape supprimée.");
+    }
+
+    function updateStepDeadline(id, newDate) {
+      const s = projState.steps.find(item => item.id === id);
+      if (s && newDate) {
+        s.dueDate = newDate;
+        renderWorkspace();
+        showToast(`Nouveau délai défini : ${newDate}.`);
+      }
+    }
+
+    function updateGlobalDeliveryDate(newDate) {
+      if (newDate) {
+        projState.projectInfo.targetDeliveryDate = newDate;
+        renderWorkspace();
+        showToast(`Date de livraison cible mise à jour : ${newDate}.`);
+      }
+    }
+
+    function updateStepProgress(id, val) {
+      const s = projState.steps.find(item => item.id === id);
+      if (!s) return;
+      const pct = Math.max(0, Math.min(100, Number(val || 0)));
+      s.progress = pct;
+      const st = getStepStatusByProgress(pct, s.status);
+      s.status = st.label;
+      s.statusClass = st.cls;
+      renderWorkspace();
+      showToast(`Avancement mis à jour : ${pct}%.`);
+    }
+
+    function openFileModal() {
+      document.getElementById("modal-kicker").textContent = "PLANS & RAPPORTS";
+      document.getElementById("modal-title").textContent = "Déposer un plan ou un rapport";
+      document.getElementById("modal-body").innerHTML = `
+        <form onsubmit="saveNewFile(event)" class="space-y-4">
+          <div>
+            <label class="text-xs font-bold block mb-1.5">Type de document</label>
+            <select id="doc-type" class="input">
+              <option value="Plan">Plan</option>
+              <option value="Rapport">Rapport</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1.5">Titre du document</label>
+            <input id="doc-title" type="text" class="input" placeholder="Ex: Rapport Journalier Chantier ou Plan Coffrage R+5" required />
+          </div>
+          <div>
+            <label class="text-xs font-bold block mb-1.5">Nom du fichier</label>
+            <input id="doc-filename" type="text" class="input" placeholder="Ex: Rapport_Chantier_12_12_2026.pdf" required />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeProjectModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer">Annuler</button>
+            <button type="submit" class="btn-lemon">Déposer</button>
+          </div>
+        </form>
+      `;
+      document.getElementById("project-modal").classList.add("open");
+    }
+
+    function saveNewFile(e) {
+      e.preventDefault();
+      const type = document.getElementById("doc-type").value;
+      const title = document.getElementById("doc-title").value.trim();
+      const fileName = document.getElementById("doc-filename").value.trim();
+
+      projState.files.unshift({
+        id: "DOC-" + Math.floor(200 + Math.random() * 799),
+        title,
+        type,
+        fileName,
+        date: "12/12/2026",
+        author: projState.user.name
+      });
+
+      closeProjectModal();
+      renderWorkspace();
+      showToast(`${type} déposé : ${fileName}.`);
+    }
+
+    function setDocFilter(t) {
+      projState.docFilter = t;
+      renderWorkspace();
+    }
+
+    function closeProjectModal() {
+      document.getElementById("project-modal").classList.remove("open");
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === "project-modal") closeProjectModal();
+    }
+
+    // =========================================================================
+    // SEARCH, NOTIFICATIONS & TOAST
+    // =========================================================================
+    function handleGlobalSearch(query) {
+      const q = query.trim().toLowerCase();
+      const drawer = document.getElementById("search-results-drawer");
+      const clearBtn = document.getElementById("clear-search-btn");
+      const grid = document.getElementById("search-results-grid");
+      const heading = document.getElementById("search-results-heading");
+
+      if (!q) {
+        drawer.classList.add("hidden");
+        clearBtn.classList.add("hidden");
+        return;
+      }
+
+      clearBtn.classList.remove("hidden");
+      const results = [];
+
+      projState.steps.forEach(s => {
+        if (s.stepName.toLowerCase().includes(q) || s.task.toLowerCase().includes(q)) {
+          results.push({ type: "Étape", title: s.stepName, sub: `${s.progress}% · Délai ${s.dueDate}`, action: "selectTab('steps'); clearSearch();" });
+        }
+      });
+
+      projState.files.forEach(f => {
+        if (f.title.toLowerCase().includes(q) || f.fileName.toLowerCase().includes(q) || f.type.toLowerCase().includes(q)) {
+          results.push({ type: f.type, title: f.title, sub: f.fileName, action: "selectTab('files'); clearSearch();" });
+        }
+      });
+
+      heading.textContent = `${results.length} résultat(s) pour "${query}"`;
+      grid.innerHTML = results.length
+        ? results.map(r => `
+            <div onclick="${r.action}" class="p-3 rounded-xl border border-slate-200 hover:border-asas-glacier bg-slate-50 cursor-pointer">
+              <span class="text-[10px] font-extrabold uppercase text-asas-glacier">${r.type}</span>
+              <p class="font-bold text-asas-navy mt-0.5 truncate">${r.title}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">${r.sub}</p>
+            </div>
+          `).join("")
+        : `<p class="text-slate-500 col-span-full">Aucun résultat trouvé.</p>`;
+
+      drawer.classList.remove("hidden");
+    }
+
+    function clearSearch() {
+      document.getElementById("global-search").value = "";
+      document.getElementById("search-results-drawer").classList.add("hidden");
+      document.getElementById("clear-search-btn").classList.add("hidden");
+    }
+
+    function toggleNotifPopover() {
+      document.getElementById("notif-popover").classList.toggle("hidden");
+    }
+
+    function markNotifsRead() {
+      document.getElementById("notif-count").classList.add("hidden");
+      document.getElementById("notif-popover").classList.add("hidden");
+      showToast("Alertes marquées comme lues.");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.style.display = "none";
+      }, 3000);
+    }
+
+    lucide.createIcons();
+  </script>
+</body>
+
+</html>
